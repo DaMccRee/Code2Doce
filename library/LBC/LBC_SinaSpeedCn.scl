@@ -1,0 +1,630 @@
+﻿TYPE "LBC_typeSinaSpeedConfiguration"
+TITLE = LBC_typeSinaSpeedConfiguration
+{ Published := 'FALSE' }
+VERSION : 0.1
+//Module related configuration parameters
+   STRUCT
+      disableAlarms : Bool;   // Disable the alarms of the block
+      referenceDesignator : WString[25] := WSTRING#'SinaSpeed';   // Device name or device ID
+      masterControlPopUp : Bool := true;   // Master control pop-up warning window enabled
+   END_STRUCT;
+
+END_TYPE
+
+TYPE "LBC_typeSinaSpeedManualCommands"
+TITLE = LBC_typeSinaSpeedManualCommands
+{ Published := 'FALSE' }
+VERSION : 0.1
+//Module related manual commands from HMI
+   STRUCT
+      refreshConfiguration : Bool;   // Copy global configuration parameters into module interface for external systems
+      editConfiguration : Bool;   // Edit mode for configuration parameters in control system is active - copying into module interface is stopped
+      saveConfiguration : Bool;   // Save configuration parameters from module interface into to global configuration parameters after change
+      reset : Bool;   // Module error acknowledge / reset of errors in function block
+      enableControl : Bool;   // Manual enabling Axis control
+      enableAxis : Bool;   // Set axis enable
+      openBrake : Bool;   // Unconditionally opens brake
+      closeBrake : Bool;   // Unconditionally closes brake
+      resetAxis : Bool;   // Manual reset axis  from HMI, Rising edge: Acknowledgement of technology alarms or restart of the axis (depending on configuration)
+      moveVelocity : Bool;   // The movement starts (defined by the actual configuraton parameters) on the rising edge of this signal
+      fastStop : Bool;   // Triggers an OFF2 at the drive
+      stop : Bool;   // Triggers an OFF3 at the drive
+   END_STRUCT;
+
+END_TYPE
+
+TYPE "LBC_typeSinaSpeedCommandConfiguration"
+TITLE = LBC_typeSinaSpeedCommandConfiguration
+{ Published := 'FALSE' }
+VERSION : 0.1
+//Module for upload and download parameters to the drive
+   STRUCT
+      speedSetpoint : Real := 60.0;   // Actual Setpoint of the speed
+      referenceSpeed : Real := 3000.0;   // Reference speed ofd the drive
+      parameterNumber : UInt;   // Sinamics drive parameter number for read or write 
+      parameterIndex : UInt;   // Sinamics drive parameter index for read or write 
+      selectedParameterValue : Real;   // Value of the selected Sinamics drive parameter 
+      downloadParameter : Bool;   // Download Sinamics drive parameters
+      uploadParameter : Bool;   // Upload Sinamics drive parameters
+      axisObjectNumber : Byte;   // Axis/Drive object number (see at Device configuration tab)
+      driveSinamics : Bool;   // The actual drive is Sinamics S/G model
+   END_STRUCT;
+
+END_TYPE
+
+TYPE "LBC_typeSinaSpeedProcessValues"
+TITLE = LBC_typeSinaSpeedProcessValues
+{ Published := 'FALSE' }
+VERSION : 0.1
+//Module related monitoring information
+   STRUCT
+      enable { ExternalWritable := 'False'} : Bool;   // Enable functionality of FB
+      referenceDesignator { ExternalWritable := 'False'} : WString[154];   // Module name
+      enabled { ExternalWritable := 'False'} : Bool;   // FB enabled, drive in PLC control
+      reset { ExternalWritable := 'False'} : Bool;   // Module error acknowledge / reset of errors in function block
+      enableAxis { ExternalWritable := 'False'} : Bool;   // Set axis enable
+      openBrake { ExternalWritable := 'False'} : Bool;   // Unconditionally open brake
+      closeBrake { ExternalWritable := 'False'} : Bool;   // Unconditionally closes brake
+      resetAxis { ExternalWritable := 'False'} : Bool;   // Rising edge: Acknowledgement of technology alarms or restart of the axis (depending on configuration)
+      enableManualCmds { ExternalWritable := 'False'} : Bool;   // Enabling manual commands via interface True=Manual commands allowed, False= Manual commands forbidden
+      readyToStart { ExternalWritable := 'False'} : Bool;   // Drive is ready to be enabled
+      axisEnabled { ExternalWritable := 'False'} : Bool;   // Drive is enabled
+      actualSpeed { ExternalWritable := 'False'} : Real;   // [1/min] Actual speed of drive
+      inVelocity { ExternalWritable := 'False'} : Bool;   // Current velocity is within the deviation to the set velocity
+      fastStop { ExternalWritable := 'False'} : Bool;   // Triggers an OFF2 at the drive
+      stop { ExternalWritable := 'False'} : Bool;   // Triggers an OFF3 at the drive
+      moveVelocity { ExternalWritable := 'False'} : Bool;   // The movement starts (defined by the actual configuraton parameters) on the rising edge of this signal
+      interlock { ExternalWritable := 'False'} : Bool := true;   // TRUE: Normal operation, FALSE: Locking the operation mode
+      interlockWarning { ExternalWritable := 'False'} : Bool;   // Prohibeted command requested denied during interlock 
+      valid { ExternalWritable := 'False'} : Bool;   // Communication is valid and initialized
+      busy { ExternalWritable := 'False'} : Bool;   // Function block is operating
+      error { ExternalWritable := 'False'} : Bool;   // Drive in error
+      status { ExternalWritable := 'False'} : Word;   // [-] Status code of SinaSpeed
+   END_STRUCT;
+
+END_TYPE
+
+TYPE "LBC_typeSinaSpeedControlNodeCommands"
+TITLE = LBC_typeSinaSpeedControlNodeCommands
+{ Published := 'FALSE' }
+VERSION : 0.1
+//Control Node Wapper commands
+   STRUCT
+      enableAxis { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool;   // Set axis enable
+      resetAxis { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool;   // Acknowledgement of alarms or restart of the axis (depending on configuration)
+      openBrake { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool;   // Unconditionally opens brake
+      closeBrake { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool;   // Unconditionally closes brake
+      moveVelocity { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool;   // Manual constant velocity movement from HMI, Rising edge: Move an axis at constant velocity/speed
+      fastStop { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool;   // Triggers an OFF3 at the drive
+      stop { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool;   // Triggers an OFF1 at the drive
+      reset { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool;   // Reinitialiazing the block
+   END_STRUCT;
+
+END_TYPE
+
+TYPE "LBC_typeSinaSpeedControlNodeMonitoring"
+TITLE = LBC_typeSinaSpeedControlNodeMonitoring
+{ Published := 'FALSE' }
+VERSION : 0.1
+//Control Node Wapper monitoring values
+   STRUCT
+      valid { ExternalWritable := 'False'} : Bool;   // Valid set of output values available at the FB
+      busy { ExternalWritable := 'False'} : Bool;   // FB is not finished and new output values can be expected
+      error { ExternalWritable := 'False'} : Bool;   // An error occurred during the execution of the FB
+      status { ExternalWritable := 'False'} : Word;   // 16#0000-16#7FFF: Status of the FB  16#8000-16#FFFF: Error identification (see following Table)
+      axisEnabled { ExternalWritable := 'False'} : Bool;   // Drive is enabled
+      readyToStart { ExternalWritable := 'False'} : Bool;   // Drive is ready to be enabled
+      actualSpeed { ExternalWritable := 'False'} : Real;   // Actual velocity in [U/min]
+      inVelocity { ExternalWritable := 'False'} : Bool;   // Current velocity is within the deviation to the set velocity
+   END_STRUCT;
+
+END_TYPE
+
+TYPE "LBC_typeSinaSpeedInterface"
+TITLE = LBC_typeSinaSpeedInterface
+{ Published := 'FALSE' }
+VERSION : 0.1
+//Module interface for external systems
+   STRUCT
+      commandConfiguration { S7_SetPoint := 'False'} : "LBC_typeSinaSpeedCommandConfiguration_1";
+      commands { S7_SetPoint := 'False'} : "LBC_typeSinaSpeedManualCommands_1";
+      monitoring { ExternalWritable := 'False'; S7_SetPoint := 'False'} : "LBC_typeSinaSpeedProcessValues_1";
+      configuration { S7_SetPoint := 'False'} : "LBC_typeSinaSpeedConfiguration_1";
+   END_STRUCT;
+
+END_TYPE
+
+TYPE "LBC_typeSinaSpeedControlNode"
+TITLE = LBC_typeSinaSpeedControlNode
+{ Published := 'FALSE' }
+VERSION : 0.1
+//Module related control node wrapper
+   STRUCT
+      commandConfiguration { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'; S7_SetPoint := 'False'} : "LBC_typeSinaSpeedCommandConfiguration";
+      commands { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'; S7_SetPoint := 'False'} : "LBC_typeSinaSpeedControlNodeCommands";
+      monitoring { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'; S7_SetPoint := 'False'} : "LBC_typeSinaSpeedControlNodeMonitoring";
+   END_STRUCT;
+
+END_TYPE
+
+TYPE "LBC_typeSinaSpeedCommandStates"
+TITLE = LBC_typeSinaSpeedCommandStates
+{ Published := 'FALSE' }
+VERSION : 0.1
+//Current state of the edge detected inputs of the FB commands
+   STRUCT
+      reset { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool;   // Module error acknowledge / reset of errors in function block
+      resetAxis { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool;   // Acknowledgement of alarms or restart of the axis (depending on configuration)
+      fastStop { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool;   // Triggers an OFF3 at the drive
+      stop { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool;   // Triggers an OFF1 at the drive
+      moveVelocity { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool;   // The movement starts (defined by the actual configuraton parameters) on the rising edge of this signal
+   END_STRUCT;
+
+END_TYPE
+
+FUNCTION_BLOCK "LBC_SinaSpeedCn"
+TITLE = LBC_SinaSpeedCn
+{ S7_Optimized_Access := 'TRUE' ; Published := 'FALSE' }
+AUTHOR : Siemens_Digital_Industry
+FAMILY : LBC
+NAME : LBC_SinaSpeedCn
+//This function block offers functionalities for drive control. It can be used for speed controled axis applications. Communication with the Drive using Standard Telegram 1.
+   VAR_INPUT 
+      enable : Bool;   // Enable functionality of FB
+      parentReferenceDesignator { S7_HiddenAssignment := 'Hide'} : WString[128];   // Name of the parent module for composing the module name
+      interlock : Bool := true;   // True:Normal operation, False: Locking the operation mode
+      hwID : HW_IO := 0;   // Hardware Identifer actual value slot, can be the same as HWIDSTW
+      enableManualCmds : Bool;   // Enabling manual commands via interface
+   END_VAR
+
+   VAR_IN_OUT 
+      configuration : "LBC_typeSinaSpeedConfiguration";
+      moduleInterface : "LBC_typeSinaSpeedInterface";
+      controlNode : "LBC_typeSinaSpeedControlNode";
+   END_VAR
+
+   VAR 
+      instSinaSpeed {InstructionName := 'SinaSpeed'; LibVersion := '1.0'; ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'; S7_SetPoint := 'False'} : SinaSpeed;   // Instance of the SinaSpeed block
+      instSinaParaS {InstructionName := 'SinaParaS'; LibVersion := '1.1'; ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'; S7_SetPoint := 'False'} : SinaParaS;   // Instance of the SinaParaS block
+      statDisableAlarms { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool;   // Disable the alarms of the block
+      statEnablePrevious { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool;   // Previous value of 'enable' input
+      statEnableManualCmdsPrevious { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool;   // Previous value of 'enableManualCmds' input
+      statFirstCall { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool := true;   // First call flag for reference designator initialization
+      statConfigAxis { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Word := 16#003F;   // Current SinaSpeed configAxis configuration word
+      statProcessValues { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'; S7_SetPoint := 'False'} : "LBC_typeSinaSpeedProcessValues";   // Module related monitoring information
+      statCurrentInputs { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'; S7_SetPoint := 'False'} : "LBC_typeSinaSpeedCommandStates";
+      statPreviousInputs { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'; S7_SetPoint := 'False'} : "LBC_typeSinaSpeedCommandStates";   // Previous state of the edge detected FB input commands  
+      statCurrentInterface { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'; S7_SetPoint := 'False'} : "LBC_typeSinaSpeedCommandStates";   // Current state of the edge detected interface commands
+      statPreviousInterface { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'; S7_SetPoint := 'False'} : "LBC_typeSinaSpeedCommandStates";   // Previous state of the edge detected interface commands  
+      statActualParameter { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : UDInt;   // Actual array index
+      statPrevDone { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool;   // Parameter read/write rising edge memory
+      statParaErrorPrev { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool;   // Parameter read/write error rising edge memory
+      statReadWriteError { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool;   // Parameter read/write error flag bit
+      statCurrentCommand { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Int := #CMD_NONE;   // Current command that is being executed
+   END_VAR
+
+   VAR CONSTANT 
+      STATUS_NO_CALL : Word := 16#7000;   // Status: No job being currently processed
+      STATUS_NO_ERROR_OCCURRED : Word := 16#7002;   // Status: No error. Block is being processed
+      STATUS_INTERLOCK_ACTIVE : Word := 16#7100;   // Interlock is active
+      ERR_INVALID_PARAMETER_SET : Word := 16#8100;   // Error: Invalid Simatics parameter set
+      ERR_SINAMICS_DOWNLOAD_PARAMETERS : Word := 16#8104;   // Error: Wrong HW ID or not Sinamics drive
+      ERR_DRIVE_FAULT_ACTIVE : Word := 16#8401;   // Error: Error in drive 
+      ERR_ON_INHIBIT_ACTIVE : Word := 16#8402;   // Error:  Switching on inhibited
+      ERR_DPRD_DAT : Word := 16#8600;   // Error:  Error in the communication with DPRD_DAT
+      ERR_DPWR_DAT : Word := 16#8601;   // Error:  Error in the communication with DPWR_DAT
+      "ERR_DRIVE_FAULT_&_PARAM" : Word := 16#8501;   // Error: Error in drive and invalid sinamics parameter set
+      "ERR_ON_INHIBIT_&_PARAM" : Word := 16#8502;   // Error:  Switching on inhibited and invalid sinamics parameter set
+      "ERR_DPRD_DAT_&_PARAM" : Word := 16#8700;   // Error:  Error in the communication with DPRD_DAT and invalid sinamics parameter set
+      "ERR_DPWR_DAT_&_PARAM" : Word := 16#8701;   // Error:  Error in the communication with DPWR_DAT and invalid sinamics parameter set
+      "ERR_DRIVE_FAULT_&_DOWNLOAD" : Word := 16#8505;   // Error: Error in drive and wrong HW ID or not Sinamics drive
+      "ERR_ON_INHIBIT_&_DOWNLOAD" : Word := 16#8506;   // Error:  Switching on inhibited and wrong HW ID or not Sinamics drive
+      "ERR_DPRD_DAT_&_DOWNLOAD" : Word := 16#8704;   // Error:  Error in the communication with DPRD_DAT and wrong HW ID or not Sinamics drive
+      "ERR_DPWR_DAT_&_DOWNLOAD" : Word := 16#8705;   // Error:  Error in the communication with DPWR_DAT and wrong HW ID or not Sinamics drive
+      INIT_VALUE : UDInt;   // Start index
+      INIT_CONFIG_AXIS : Word := 16#003F;   // Initalization value of the SinaSpeed configAxis configuration word
+      DEVIATIONSPEED : Real := 5.0;   // Difference between current and target speed to consider accelerating/decelerating
+      CMD_NONE : Int;   // Current working command is none
+      CMD_MOVEVELOCITY : Int := 1;   // Current working command is moveVelocity
+      CMD_STOP : Int := 2;   // Current working command is stop
+      CMD_FASTSTOP : Int := 3;   // Current working command is fastStop
+   END_VAR
+
+
+BEGIN
+	REGION BLOCK INFO HEADER
+	    //===============================================================================
+	    // Siemens / (c)Copyright 2020-2024
+	    //-------------------------------------------------------------------------------
+	    // Title:            LBC_SinaSpeedCn
+	    // Comment/Function: This function block offers functionalities for drive control.  
+	    //                   It can be used for  speed controled axis applications.
+	    //                   Communication with the Drive using Standard Telegram 1.
+	    // Library/Family:   LBC - Library of Basic Control modules
+	    // Author:           Siemens Digital Industries
+	    // Tested with:      S7-PLCSIM Advanced 6.0
+	    // Engineering:      TIA Portal V19
+	    // Restrictions:     ENO mechanism is not used - forced to TRUE.
+	    //                   Communication with the Drive only using PROFINET.
+	    // Requirements:     PLC (S7-1200 / S7-1500)
+	    //-------------------------------------------------------------------------------
+	    // Change log table:
+	    // Version  | Date       | Expert in charge        | Changes applied
+	    // 03.00.00 | 16.09.2024 | SIMATIC Systems Support | New block for replacing old Control Node Wrapper
+	    // 03.00.02 | 10.10.2024 | SIMATIC Systems Support | Corrected "Reset Axis" Region to not reset the block
+	    // 03.00.03 | 10.10.2024 | SIMATIC Systems Support | Bugfix inVelocity not working
+	    //===============================================================================
+	END_REGION BLOCK INFO HEADER
+	
+	REGION DESCRIPTION
+	(/*
+	This function block offers functionalities for drive control. It can be used for speed controled axis applications.
+	Communication with the Drive using Standard Telegram 1.
+	
+	The block is used as a wrapper to adopt the standardized interface from LBC to the standard motion control library (SinaSpeed).  
+	With the LBC customization, the same type of faceplates can be provided for the SinaSpeed block, as they are included for all other blocks.
+	
+	The interfaces and the controlling of the SinaSpeed function blocks is based on the PLCopen standard V2.0 with taking into account behavior of execute and enable inputs.
+	
+	ReadMe
+	:    This block is using the library SinaSpeed that is used to operate motion control technology (MC).  
+	:    For more information about the block operation, please refer to the SINA_SPEED manual at the Siemens Industry Online Support:
+	:    https://support.industry.siemens.com/cs/document/109485727
+	
+	*/)
+	END_REGION DESCRIPTION
+	
+	
+	REGION Inputs/Configuration mapping
+	    
+	    // Creating the complete name during the first call of the FB
+	    IF #statFirstCall THEN
+	        // Merging parent- and self- reference designator if parent is present
+	        IF (#parentReferenceDesignator <> WSTRING#'') THEN
+	            #statProcessValues.referenceDesignator := CONCAT(IN1 := #parentReferenceDesignator, IN2 := WSTRING#'.', IN3 := #configuration.referenceDesignator);
+	        ELSE
+	            #statProcessValues.referenceDesignator := #configuration.referenceDesignator;
+	        END_IF;
+	        
+	        //Connecting HW identifier with the instance block during first cycle
+	        #instSinaSpeed.HWIDSTW := #hwID;
+	        #instSinaSpeed.HWIDZSW := #hwID;
+	        #instSinaParaS.hardwareId := #hwID;
+	        #statFirstCall := FALSE;
+	        
+	    END_IF;
+	    // Assign and initialize internal variables
+	    //Copy signals for internal use
+	    #statProcessValues.interlock := #interlock;
+	    #statProcessValues.enableManualCmds := #enableManualCmds;
+	    // Copy configuration to static for usage in supervision
+	    #statDisableAlarms := #configuration.disableAlarms;
+	    
+	    REGION Inputs with edge detection
+	        //Inputs from FB
+	        #statCurrentInputs.moveVelocity := #controlNode.commands.moveVelocity;
+	        #statCurrentInputs.fastStop := #controlNode.commands.fastStop;
+	        #statCurrentInputs.stop := #controlNode.commands.stop;
+	        #statCurrentInputs.reset := #controlNode.commands.reset;
+	        #statCurrentInputs.resetAxis := #controlNode.commands.resetAxis;
+	        
+	        //Inputs from interface
+	        //Edge detected interface commands
+	        #statCurrentInterface.moveVelocity := #moduleInterface.commands.moveVelocity;
+	        #statCurrentInterface.stop := #moduleInterface.commands.stop;
+	        #statCurrentInterface.fastStop := #moduleInterface.commands.fastStop;
+	        #statCurrentInterface.reset := #moduleInterface.commands.reset;
+	        #statCurrentInterface.resetAxis := #moduleInterface.commands.resetAxis;
+	        
+	        IF NOT #statProcessValues.enableManualCmds AND #statEnableManualCmdsPrevious THEN
+	            //Reset manualCommands at interface after manual mode enabling gone
+	            #moduleInterface.commands.moveVelocity :=
+	            #moduleInterface.commands.fastStop :=
+	            #moduleInterface.commands.stop :=
+	            #moduleInterface.commands.reset :=
+	            #moduleInterface.commands.resetAxis := FALSE;
+	        END_IF;
+	        
+	    END_REGION Inputs with edge detection
+	    
+	    REGION Interlock independent command generation for the instance
+	        //edge detected commands
+	        #statProcessValues.fastStop := (#statCurrentInputs.fastStop AND NOT #statPreviousInputs.fastStop) OR (#statCurrentInterface.fastStop AND NOT #statPreviousInterface.fastStop);
+	        #statProcessValues.stop := (#statCurrentInputs.stop AND NOT #statPreviousInputs.stop) OR (#statCurrentInterface.stop AND NOT #statPreviousInterface.stop);
+	        #statProcessValues.reset := (#statCurrentInputs.reset AND NOT #statPreviousInputs.reset) OR (#statCurrentInterface.reset AND NOT #statPreviousInterface.reset);
+	        #statProcessValues.resetAxis := (#statCurrentInputs.resetAxis AND NOT #statPreviousInputs.resetAxis) OR (#statCurrentInterface.resetAxis AND NOT #statPreviousInterface.resetAxis);
+	        //commands without edge detection
+	        #statProcessValues.enable := #enable;
+	        #statProcessValues.enableAxis := #controlNode.commands.enableAxis;
+	        IF #statProcessValues.enableManualCmds THEN
+	            #statProcessValues.enable := #enable OR #moduleInterface.commands.enableControl;
+	            #statProcessValues.enableAxis := #controlNode.commands.enableAxis OR #moduleInterface.commands.enableAxis;
+	        ELSIF NOT #statProcessValues.enableManualCmds AND #statEnableManualCmdsPrevious THEN
+	            //Reset manualCommands at interface after manual mode enabling gone
+	            #moduleInterface.commands.enableControl :=
+	            #moduleInterface.commands.enableAxis := FALSE;
+	        END_IF;
+	    END_REGION Interlock independent command generation for the instance
+	    
+	    REGION Interlock dependent commands
+	        IF #statProcessValues.interlock THEN  //Not locked, normal operation
+	            //interlock dependent inputs without edge detectin
+	            #statProcessValues.openBrake := #controlNode.commands.openBrake;
+	            #statProcessValues.closeBrake := #controlNode.commands.closeBrake;
+	            //Interlock dependent interface commands without edge detection
+	            IF #statProcessValues.enableManualCmds THEN
+	                
+	                #statProcessValues.openBrake := #controlNode.commands.openBrake OR #moduleInterface.commands.openBrake;
+	                #statProcessValues.closeBrake := #controlNode.commands.closeBrake OR #moduleInterface.commands.closeBrake;
+	            ELSIF NOT #statProcessValues.enableManualCmds AND #statEnableManualCmdsPrevious THEN
+	                //Reset manualCommands at interface after manual mode enabling gone
+	                #moduleInterface.commands.openBrake :=
+	                #moduleInterface.commands.closeBrake := FALSE;
+	            END_IF;
+	            //Interlock dependent inputs with edge detection 
+	            #statProcessValues.moveVelocity := (#statCurrentInputs.moveVelocity AND NOT #statPreviousInputs.moveVelocity) OR (#statCurrentInterface.moveVelocity AND NOT #statPreviousInterface.moveVelocity);
+	        ELSE //Locked operation
+	            //If commands came in during interlock-> Interlcok error
+	            //commands without edge detection interlcok errors
+	            
+	            IF NOT #statProcessValues.openBrake AND (#moduleInterface.commands.openBrake OR #controlNode.commands.openBrake) THEN
+	                #statProcessValues.interlockWarning := TRUE;
+	            END_IF;
+	            IF NOT #statProcessValues.closeBrake AND (#moduleInterface.commands.closeBrake OR #controlNode.commands.closeBrake) THEN
+	                #statProcessValues.interlockWarning := TRUE;
+	            END_IF;
+	            //commands with edge detection interlcok errors
+	            IF (#statCurrentInputs.moveVelocity AND NOT #statPreviousInputs.moveVelocity) OR (#statCurrentInterface.moveVelocity AND NOT #statPreviousInterface.moveVelocity) THEN
+	                #statProcessValues.interlockWarning := TRUE;
+	            END_IF;
+	        END_IF;
+	    END_REGION Interlock dependent commands
+	    
+	END_REGION Inputs/Configuration mapping
+	
+	REGION RESET
+	    // Restarting FB
+	    IF (#statCurrentInputs.reset AND NOT #statPreviousInputs.reset) OR (#statCurrentInterface.reset AND NOT #statPreviousInterface.reset) THEN
+	        #statProcessValues.enable := FALSE;
+	        #statReadWriteError := FALSE;
+	    ELSE
+	        //Normal operation
+	        ;
+	    END_IF;
+	    
+	END_REGION RESET
+	
+	REGION RESET_AXIS
+	    IF #statProcessValues.resetAxis THEN
+	        #statReadWriteError := FALSE;
+	        #statCurrentCommand := #CMD_NONE;
+	    END_IF;
+	END_REGION RESET_AXIS
+	
+	REGION ENABLING/DISABLING
+	    IF #statProcessValues.enable AND NOT #statEnablePrevious THEN
+	        // Copy configuration to static for usage in associated value of supervision
+	        // Merging parent- and self- reference designator if parent is present
+	        IF (#parentReferenceDesignator <> WSTRING#'') THEN
+	            #statProcessValues.referenceDesignator := CONCAT(IN1 := #parentReferenceDesignator, IN2 := WSTRING#'.', IN3 := #configuration.referenceDesignator);
+	        ELSE
+	            #statProcessValues.referenceDesignator := #configuration.referenceDesignator;
+	        END_IF;
+	        #moduleInterface.configuration := #configuration;
+	        #controlNode.monitoring.busy := TRUE;
+	        #statCurrentCommand := #CMD_NONE;
+	        
+	    ELSIF NOT #statProcessValues.enable THEN
+	        #statProcessValues.status := #STATUS_NO_CALL;
+	        #instSinaSpeed.EnableAxis := FALSE;
+	        #instSinaSpeed();
+	    END_IF;
+	    
+	    
+	END_REGION ENABLING/DISABLING
+	
+	REGION CONFIGURATION HANDLING
+	    // Refresh module interface configuration with process configuration
+	    IF #moduleInterface.commands.refreshConfiguration AND NOT #moduleInterface.commands.editConfiguration THEN
+	        #moduleInterface.configuration := #configuration;
+	        #moduleInterface.commandConfiguration := #controlNode.commandConfiguration;
+	    END_IF;
+	    
+	    #moduleInterface.commands.refreshConfiguration := FALSE;
+	    
+	    // Save module interface configuration to process configuration
+	    IF #moduleInterface.commands.saveConfiguration AND #moduleInterface.commands.editConfiguration THEN
+	        #configuration := #moduleInterface.configuration;
+	        #controlNode.commandConfiguration := #moduleInterface.commandConfiguration;
+	        
+	        // Merging parent- and self- reference designator if parent is present
+	        IF (#parentReferenceDesignator <> WSTRING#'') THEN
+	            #statProcessValues.referenceDesignator := CONCAT(IN1 := #parentReferenceDesignator, IN2 := WSTRING#'.', IN3 := #configuration.referenceDesignator);
+	        ELSE
+	            #statProcessValues.referenceDesignator := #configuration.referenceDesignator;
+	        END_IF;
+	        #moduleInterface.commands.saveConfiguration := FALSE;
+	        
+	    END_IF;
+	END_REGION CONFIGURATION HANDLING
+	
+	REGION PROCESS LOGIC
+	    REGION Upload/Download SINAMICS S/G drives setting
+	        
+	        // Forbid download and upload at the same time
+	        IF #controlNode.commandConfiguration.downloadParameter AND #controlNode.commandConfiguration.uploadParameter THEN
+	            #controlNode.commandConfiguration.downloadParameter := #moduleInterface.commandConfiguration.downloadParameter := FALSE;
+	            #controlNode.commandConfiguration.uploadParameter := #moduleInterface.commandConfiguration.uploadParameter := FALSE;
+	        END_IF;
+	        
+	        // Start download/upload if the drive is Sinamics S/G and the axis setting is valid
+	        IF #controlNode.commandConfiguration.downloadParameter OR #controlNode.commandConfiguration.uploadParameter THEN
+	            
+	            // Setting Axis/Drive object number (see at drive Device configuration)
+	            #instSinaParaS.AxisNo := #controlNode.commandConfiguration.axisObjectNumber;
+	            // Select the actual parameter and index to read/write from 
+	            #instSinaParaS.Parameter := #controlNode.commandConfiguration.parameterNumber;
+	            #instSinaParaS.Index := #controlNode.commandConfiguration.parameterIndex;
+	            
+	            // Set the actual parameter value to download to Sinamics drive
+	            IF #controlNode.commandConfiguration.downloadParameter THEN
+	                #instSinaParaS.ReadWrite := TRUE;
+	                #instSinaParaS.ValueWrite1 := #controlNode.commandConfiguration.selectedParameterValue;
+	                #instSinaParaS.ValueWrite2 := REAL_TO_DINT(#controlNode.commandConfiguration.selectedParameterValue);
+	            ELSE
+	                #instSinaParaS.ReadWrite := FALSE;
+	            END_IF;
+	            
+	            // Call instance of SinaParaS block
+	            #instSinaParaS();
+	            // Starts the instance block
+	            #instSinaParaS.Start := TRUE;
+	            //Put uploaded parameters to the selected parameter value container
+	            IF #controlNode.commandConfiguration.uploadParameter THEN
+	                IF #instSinaParaS.ValueRead2 <> #INIT_VALUE THEN
+	                    #controlNode.commandConfiguration.selectedParameterValue := #moduleInterface.commandConfiguration.selectedParameterValue := #instSinaParaS.ValueRead2;
+	                ELSE
+	                    #controlNode.commandConfiguration.selectedParameterValue := #moduleInterface.commandConfiguration.selectedParameterValue := #instSinaParaS.ValueRead1;
+	                END_IF;
+	            END_IF;
+	        END_IF;
+	        
+	        IF #instSinaParaS.Done AND NOT #statPrevDone THEN
+	            //Clear the parameter value field after download
+	            IF #controlNode.commandConfiguration.downloadParameter THEN
+	                #controlNode.commandConfiguration.selectedParameterValue := #moduleInterface.commandConfiguration.selectedParameterValue := #INIT_VALUE;
+	                
+	            END_IF;
+	            //If there is no error read/write parameter driv is Sinamic type 
+	            IF NOT #instSinaParaS.Error THEN
+	                #controlNode.commandConfiguration.driveSinamics := #moduleInterface.commandConfiguration.driveSinamics := true;
+	            ELSE
+	                #controlNode.commandConfiguration.driveSinamics := #moduleInterface.commandConfiguration.driveSinamics := false;
+	            END_IF;
+	            #controlNode.commandConfiguration.downloadParameter := FALSE;
+	            #controlNode.commandConfiguration.uploadParameter := FALSE;
+	            #instSinaParaS.Start := FALSE;
+	            #statReadWriteError := FALSE;
+	        END_IF;
+	        
+	        //Parameterization error handling
+	        IF #instSinaParaS.Error AND NOT #statParaErrorPrev THEN
+	            #statReadWriteError := TRUE;
+	            #controlNode.commandConfiguration.downloadParameter := #moduleInterface.commandConfiguration.downloadParameter := FALSE;
+	            #controlNode.commandConfiguration.uploadParameter := #moduleInterface.commandConfiguration.uploadParameter := FALSE;
+	            #instSinaParaS.Start := FALSE;
+	        END_IF;
+	        //edge detection for parameter read/write status
+	        #statPrevDone := #instSinaParaS.Done;
+	        #statParaErrorPrev := #instSinaParaS.Error;
+	        
+	    END_REGION Upload/Download SINAMICS S/G drives setting
+	    
+	    REGION SinaSpeed block call
+	        
+	        //setting of SinaPos instance inputs
+	        IF #statProcessValues.enable THEN
+	            #instSinaSpeed.EnableAxis := #statProcessValues.enableAxis;
+	            #instSinaSpeed.RefSpeed := #controlNode.commandConfiguration.referenceSpeed;
+	            #instSinaSpeed.AckError := #statProcessValues.resetAxis;
+	            // Sina Configuration Axis commands
+	            
+	            IF NOT #statProcessValues.enableAxis OR NOT #statEnablePrevious THEN
+	                #instSinaSpeed.SpeedSp := #INIT_VALUE; //set speed set to zero after disabling start movement required after restart
+	                #statConfigAxis := #INIT_CONFIG_AXIS;
+	            END_IF;
+	            
+	            IF #statProcessValues.moveVelocity THEN
+	                #instSinaSpeed.SpeedSp := #controlNode.commandConfiguration.speedSetpoint;
+	                #statConfigAxis.%X2 := TRUE;
+	                #statConfigAxis.%X1 := TRUE;
+	                #statCurrentCommand := #CMD_MOVEVELOCITY;
+	            END_IF;
+	            //edge detected Stop command
+	            IF #statProcessValues.stop THEN
+	                #statConfigAxis.%X2 := (NOT #statProcessValues.stop);
+	                #instSinaSpeed.SpeedSp := #INIT_VALUE;
+	                #statCurrentCommand := #CMD_STOP;
+	            END_IF;
+	            //edge detected fastStop command
+	            IF #statProcessValues.fastStop THEN
+	                #statConfigAxis.%X1 := (NOT #statProcessValues.fastStop);
+	                #instSinaSpeed.SpeedSp := #INIT_VALUE;
+	                #statCurrentCommand := #CMD_FASTSTOP;
+	            END_IF;
+	            #statConfigAxis.%X3 := #statProcessValues.enableAxis;
+	            #statConfigAxis.%X7 := #statProcessValues.openBrake;
+	            #statConfigAxis.%X14 := #statProcessValues.closeBrake;
+	            #instSinaSpeed.ConfigAxis := #statConfigAxis;
+	            
+	            // Instance of SinaSpeed
+	            #instSinaSpeed();
+	        END_IF;
+	    END_REGION SinaSpeed block call
+	END_REGION PROCESS LOGIC 
+	REGION Setting previous reset value for edge detection
+	    //Inputs from FB
+	    #statPreviousInputs.moveVelocity := #controlNode.commands.moveVelocity;
+	    #statPreviousInputs.fastStop := #controlNode.commands.fastStop;
+	    #statPreviousInputs.stop := #controlNode.commands.stop;
+	    #statPreviousInputs.reset := #controlNode.commands.reset;
+	    #statPreviousInputs.resetAxis := #controlNode.commands.resetAxis;
+	    //Inputs from interface
+	    #statPreviousInterface.moveVelocity := #moduleInterface.commands.moveVelocity;
+	    #statPreviousInterface.fastStop := #moduleInterface.commands.fastStop;
+	    #statPreviousInterface.stop := #moduleInterface.commands.stop;
+	    #statPreviousInterface.reset := #moduleInterface.commands.reset;
+	    #statPreviousInterface.resetAxis := #moduleInterface.commands.resetAxis;
+	    
+	    //EnableManualCmds edge detection must be after the interface part
+	    #statEnablePrevious := #statProcessValues.enable;
+	    #statEnableManualCmdsPrevious := #enableManualCmds;
+	END_REGION Setting previous reset value for edge detection
+	
+	REGION Outputs mapping
+	    
+	    REGION Write Process data to module interface
+	        //write actual data to monitoring from SinaSpeed instance
+	        //status setting
+	        IF #statReadWriteError AND #statProcessValues.enable THEN //SinaSpeed erorrs
+	            #statProcessValues.error := TRUE;
+	            #statProcessValues.status := #ERR_SINAMICS_DOWNLOAD_PARAMETERS;
+	        ELSIF #statProcessValues.enable AND NOT #statProcessValues.interlock AND NOT #instSinaSpeed.Status.%X15 THEN
+	            #statProcessValues.status := #STATUS_INTERLOCK_ACTIVE; //interlock active status
+	        ELSIF #statProcessValues.enable THEN
+	            #statProcessValues.error := #instSinaSpeed.Error;
+	            #statProcessValues.status := #instSinaSpeed.Status;
+	            #statProcessValues.interlockWarning := FALSE;
+	        END_IF;
+	        #statProcessValues.enabled := #statProcessValues.enable;
+	        #statProcessValues.actualSpeed := #instSinaSpeed.ActVelocity;
+	        // inVelocity will only be true if within range and there is a command that has set the speed
+	        #statProcessValues.inVelocity := (ABS(#instSinaSpeed.SpeedSp - #instSinaSpeed.ActVelocity) < #DEVIATIONSPEED) AND #statCurrentCommand = #CMD_MOVEVELOCITY;
+	        #statProcessValues.axisEnabled := #instSinaSpeed.AxisEnabled;
+	        #statProcessValues.readyToStart := #instSinaSpeed.Lockout;
+	        //Error bit set
+	        #statProcessValues.error := #statProcessValues.status.%X15;
+	        //statProcess values write out to Interface Monitoring
+	        #moduleInterface.monitoring := #statProcessValues;
+	        
+	    END_REGION Write Process data to module interface
+	    
+	    REGION Write Process data to outputs
+	        // Copy outputs from LAxis_Ctrl to outputs from this block
+	        // (Not contained in the monitoring interface)
+	        #controlNode.monitoring.valid := NOT #statProcessValues.error AND #enable;
+	        #controlNode.monitoring.busy := (#statProcessValues.status <> #STATUS_NO_CALL);
+	        #controlNode.monitoring.error := #statProcessValues.error;
+	        #controlNode.monitoring.status := #statProcessValues.status;
+	        #controlNode.monitoring.actualSpeed := #instSinaSpeed.ActVelocity;
+	        #controlNode.monitoring.axisEnabled := #instSinaSpeed.AxisEnabled;
+	        #controlNode.monitoring.readyToStart := #instSinaSpeed.Lockout;
+	        #controlNode.monitoring.inVelocity := #statProcessValues.inVelocity;
+	        
+	    END_REGION Write Process data to outputs
+	    
+	    ENO := TRUE;
+	END_REGION
+	
+END_FUNCTION_BLOCK
+

@@ -1,0 +1,702 @@
+﻿FUNCTION "LUC_Description" : Void
+{ S7_Optimized_Access := 'TRUE' ; Published := 'FALSE' }
+AUTHOR : Siemens_FA_SUP
+VERSION : 0.1
+
+BEGIN
+	REGION INFO
+	    (/*
+	title: Library of Unit Control (LUC)
+	subTitle: STEP 7 / WinCC Unified (TIA PORTAL V19)
+	fileName: LUC_SIMATIC
+	siosId: 109974940
+	link: https://support.industry.siemens.com/cs/ww/en/view/109974940
+	classification:   
+	# " " "Frei verwendbar" "Unrestricted" "Intern" "Restricted" "Vertraulich" "Confidential" "Streng vertraulich" "Strictly Confidential"
+	 */)
+	END_REGION INFO
+	
+	REGION PREAMBLE
+	    (/*
+	# Introduction
+	
+	## Overview
+	
+	![LUC Overview](LUC_Overview.png "Library of Unit Controls(LUC) Overview")
+	
+	The Library of Unit Control (LUC) provides function blocks that simplify LPML OMAC state unit handling according to the ISA-88 standard. 
+	
+	---
+	
+	NOTE
+	:   All blocks in the LUC were created in accordance with the Programming Style 
+	Guide.
+	:   https://support.industry.siemens.com/cs/ww/en/view/81318674
+	
+	---
+	
+	
+	
+	
+	## General 
+	
+	All blocks in the _Library of Unit Controls_ LUC library can be freely used in conjunction with
+	SIMATIC S7-1200 and SIMATIC S7-1500 controllers.
+	The blocks are stored as a type in the library. This allows you to benefit from the
+	following advantages:
+	* Central update function of library items
+	* Versioning of library elements
+	---
+	NOTE
+	:   Information on general library handling can be found in the library handling guide
+	https://support.industry.siemens.com/cs/ww/en/view/109747503
+	:   and in the programming guide for S7-1200/1500 in the “Libraries” chapter
+	https://support.industry.siemens.com/cs/ww/en/view/81318674
+	
+	
+	More information on libraries in the TIA Portal:
+	1. Libraries topic page
+	   * https://support.industry.siemens.com/cs/ww/en/view/109738702
+	2. How do you open libraries in STEP 7 (TIA Portal)?
+	   * https://support.industry.siemens.com/cs/ww/en/view/37364723
+	3. Automate in less than 10 minutes TIA Portal: Time Savers - Global Libraries
+	   * https://support.industry.siemens.com/cs/ww/en/view/78529894
+	4. Which elements from STEP 7 (TIA Portal) can be stored in a library as a type or as a master copy?
+	   * https://support.industry.siemens.com/cs/ww/en/view/109476862
+	5. How can you automatically open a global library when starting TIA Portal V13 and higher and use it as a company library, for example?
+	   * https://support.industry.siemens.com/cs/ww/en/view/100451450
+	6. Library with PLC data types (LPD) for STEP 7 (TIA Portal) and SIMATIC S7-1200 / S7-1500
+	   * https://support.industry.siemens.com/cs/ww/en/view/109482396
+	
+	
+	## Complementary Libraries
+	
+	The _Library of Unit Control_ (LUC) extends the functionality of the OMAC LPML library. Therefore, to employ LUC, integration of the OMAC LPML library into the project is required.
+	
+	#### LPML OMAC PackML library
+	
+	The OMAC PackML library (LPML) provides a user-friendly basis for the configuration and use of an OMAC-compliant mode 
+	and state manager for SIMATIC and SIMOTION.
+	
+	https://support.industry.siemens.com/cs/ww/en/view/109821198
+	
+	------
+	
+	
+	*/)
+	    
+	    (/*
+	## Hardware and software requirements 
+	
+	#### Requirements for this library
+	
+	To be able to use the functionality of the library described here, the following 
+	hardware and software requirements must be met.
+	
+	#### Hardware
+	
+	Modules can be used with
+	* S7-1200
+	* S7-1500(TF) / Software Controller
+	* Simulation with S7-PLCSIM and PLCSIM Advanced
+	* WinCC Unified Panel
+	
+	#### Software
+	
+	* From TIA Portal V19
+	* STEP 7 Professional
+	* WinCC Unified
+	---
+	NOTE
+	:   In general, it is possible to open a library with STEP 7 Basic, although STEP 7 
+	Professional elements (e.g. SIMATIC S7-1500 controller) are included. In this 
+	case you will be informed with a message when opening the library.
+	:   All elements (types and copy templates) can be used if they are supported by the 
+	hardware installed in the TIA Portal.
+	If you try to copy elements with STEP 7 Basic from the library that are not 
+	supported (e.g. SIMATIC S7-1500 controller), an error message is displayed.
+	
+	------
+	
+	# Library of Unit Control (LUC) Concept
+	
+	
+	
+	The Library of Unit Control (LUC) provides helpful function blocks on unit level, 
+	simplifying the control and monitoring of LPML OMAC state model.
+	
+	![LUC Description](LUC_Description.png "Library of Unit Control(LUC) Description")
+	
+	
+	The library of Unit Control handles the OMAC state model of a unit according to the ISA 88 structure. 
+	
+	## OMAC State Model and LPMLV2022
+	
+	A production machine consists of different unit/machine modes (e.g. manual or production mode) 
+	and states (e.g. stopped or aborting). The unit state can be controlled with commands (e.g. 
+	start or stop). The library LPMLV2022 provides standardized blocks 
+	to control the modes and states of a unit according to the OMAC state model.
+	
+	![LPMLV2022_UserSenario](LPMLV2022User_scenario.png "LPMLV2022 User scenario")
+	
+	The Library of Unit Control is based on the Library PackML V2022 (LPMLV2022). The Library of Unit Control provides standardized blocks to sync the OMAC State Model
+	standard with the control and monitoring of a unit according to ISA-88 (See next chapter). 
+	
+	
+	## ISA-88 Standard
+	
+	The ISA (International Society of Automation) decided to provide a standard which describes a method to 
+	structure batch processes. It defines terminology and models that makes design and operation of batch plants easier and 
+	uniform. This standard is named ISA-88 and is an important foundation for the modular programming structure of production machines.
+	
+	The Library of Unit Control manages the interactions between the ISA-88 layers, from the unit down to the equipment modules.
+	
+	![ISA-88](ISA88.png "Library of Unit Control(LUC) ISA 88")
+	
+	In the following chapters the implementation of the ISA-88  standard with the help of the Library of Unit Control is explained. 
+	
+	### Unit Level
+	
+	
+	The following figure illustrates the structure of how the LPML OMAC state unit is handled and the preprocessing of the operator or remote commands (e.g. via OPC UA).  
+	
+	![LUC Structure](LUC_Structure.png "Library of Unit Control(LUC) Structure")
+	
+	------
+	
+	
+	The unit OMAC state model is configured in PLC StartUp Organization Block (OB 100) by the Configuration DB. The State model is controlled and monitored via the _UnitsGlobalInterface_ DB from HMI or remote (OPC UA).
+	
+	The processing between the commands and the LPML_UnitModeStateManager is carried out through the following blocks:
+	* __FB LUC_StatusCollector__: The block receives commands from the equipment modules or any customized condition and evaluates them considering the state of the unit and the Safety.
+	Finally, the _processCommands_ are obtained, which are the commands that then would be involved in the _LUC_InterfaceManager_ block. 
+	* __FB LUC_InterfaceManager__: The operator can change the unit mode and state through different interfaces (e.g. via HMI, OPC UA or any local customized condition). In this block the collected commands are evaluated
+	considering the _processCommands_ obtained from the unit and equipment module status. After evaluating the commands received from the different interfaces, retrieves the corresponding commands to be assigned to the _LPMLV2022_UnitModeStateManager_ block to perform the mode or state change of the Unit Model State.
+	
+	There are more helpful blocks related to manage the unit level:
+	* __FC LUC_StateMachineConfig__: This block transfers the user settings of the enabled modes, states, transitions to other modes, hold and complete commands of the OMAC model state for the configured unit. This block should be called in the StartUp Organization Block (OB100).
+	* __FB LUC_RemoteCtrl_OpcUa__: This Block represents the call environment for the OPC UA Methods belonging to the _LUC_InterfaceManager_. It calls all the available methods to control the _LUC_InterfaceManager_.
+	* __FB LUC_SignalStack__: This Block represents a Signal Stack object, to set the signal stack status according to the current global unit-state from the _LUC_InterfaceManager_.
+	
+	These blocks require user settings, so it is recommended to create a _ConfgurationDB_ with the following structure. For more information, see each block description.  
+	
+	![LUC ConfigurationDB](BlockConfigurationDB.png "Library of Unit Control(LUC) Configuration DB")
+	
+	
+	### Equipment Module Level
+	
+	The library of Unit Control also manages the connection or link between the unit and the different equipment modules. For that the Library of Unit Control provides the following block:
+	
+	* __FC LUC_InterlinkToParent__: This block is used to link or unlink an equipment module from a unit. In case the equipment module is linked, this information is sent to _HmiInterface DB_.
+	From the unit point of view, if an equipment module is linked, the unit takes the feedback from the equipment module into account. In case it is unlinked, the unit would not take the feedback of the equipment module into account. 
+	
+	__Use Cases for _FC LUC_InterlinkToParent___:
+	
+	* If one of the equipment modules of a unit is sending a _StopCommand_, the unit will change into _Stopping_ state. If the designed machine process supports this, the user can unlink the Equipment and continue the production during the unlinked module is sending a _cmdStop_.
+	* In case the operator wants to do maintenance in the unit for each equipment module separately, the user can unlink the equipment module on which maintenance will be done. 
+	* For specific case when an equipment module is not available physically, this one can be unliked from the unit to proceed with the work without any inconvenience. 
+	
+	------
+	
+	
+	
+	## Structure and design of the library
+	
+	The following chapters describe all blocks of the library "Library of Unit Control".
+	The chapters are structured in the same way as the library itself.
+	
+	### Functions and Function Blocks FCs/FBs
+	
+	![LUC_BlockStructure](LUC_BlockStructure.png "LUC Block Structure")
+	
+	---
+	Table: Main Functions of Library of Unit Control
+	+------------------------------------+----------+
+	| Name                               | Version
+	+====================================+==========+
+	| LUC_InterfaceManager               | V1.2
+	+------------------------------------+----------+
+	| LUC_StatusCollector                | V1.2
+	+------------------------------------+----------+
+	| LUC_InterlinkToParent              | V1.2
+	+------------------------------------+----------+
+	---
+	Table: Helper Functions of Library of Unit Control
+	+------------------------------------+----------+
+	| Name                               | Version
+	+====================================+==========+
+	| LUC_HmiManager                     | V1.2
+	+------------------------------------+----------+
+	| LUC_ModeStateToString              | V1.2
+	+------------------------------------+----------+
+	| LUC_SetUnitStatus                  | V1.2
+	+------------------------------------+----------+
+	---
+	Table: History of Library of Unit Control
+	+------------------------------------+----------+
+	| Name                               | Version
+	+====================================+==========+
+	| LUC_UpdateModeStateHistory         | V1.2
+	+------------------------------------+----------+
+	---
+	Table: Remote Control and OPC UA Methods of Library of Unit Control 
+	+------------------------------------+----------+
+	| Name                               | Version
+	+====================================+==========+
+	| LUC_RemoteCtrl_OpcUa               | V1.2
+	+------------------------------------+----------+
+	| LUC_OpcUaMethod_Abort              | V1.2
+	+------------------------------------+----------+
+	| LUC_OpcUaMethod_Clear              | V1.2
+	+------------------------------------+----------+
+	| LUC_OpcUaMethod_Complete           | V1.2
+	+------------------------------------+----------+
+	| LUC_OpcUaMethod_Hold               | V1.2
+	+------------------------------------+----------+
+	| LUC_OpcUaMethod_Reset              | V1.2
+	+------------------------------------+----------+
+	| LUC_OpcUaMethod_SetUnitMode        | V1.2
+	+------------------------------------+----------+
+	| LUC_OpcUaMethod_SetUnitState       | V1.2
+	+------------------------------------+----------+
+	| LUC_OpcUaMethod_Start              | V1.2
+	+------------------------------------+----------+
+	| LUC_OpcUaMethod_StateComplete      | V1.2
+	+------------------------------------+----------+
+	| LUC_OpcUaMethod_Stop               | V1.2
+	+------------------------------------+----------+
+	| LUC_OpcUaMethod_Suspend            | V1.2
+	+------------------------------------+----------+
+	| LUC_OpcUaMethod_Unhold             | V1.2
+	+------------------------------------+----------+
+	| LUC_OpcUaMethod_Unsuspend          | V1.2
+	+------------------------------------+----------+
+	---
+	Table: Signal Stack of Library of Unit Control
+	+------------------------------------+----------+
+	| Name                               | Version
+	+====================================+==========+
+	| LUC_SignalStack                    | V1.2
+	+------------------------------------+----------+
+	---
+	Table: State Machine Configuration of Library of Unit Control
+	+------------------------------------+----------+
+	| Name                               | Version
+	+====================================+==========+
+	| LUC_StateMachineConfig             | V1.2
+	+------------------------------------+----------+
+	------
+	
+	### User Defined Types UDTs
+	
+	
+	![LUC_UDTStructure](LUC_UDTStructure.png "LUC UDT Structure")
+	
+	---
+	Table: Main User Defined Types (UDTs) of Library of Unit Control
+	+------------------------------------+----------+
+	| Name                               | Version
+	+====================================+==========+
+	| LUC_typeCommands                   | V1.1
+	+------------------------------------+----------+
+	| LUC_typeDiagnostics                | V1.1
+	+------------------------------------+----------+
+	| LUC_typeEmFeedback                 | V1.2
+	+------------------------------------+----------+
+	| LUC_typeInterlinkMode              | V1.2
+	+------------------------------------+----------+
+	| LUC_typeManagerInterface           | V1.2
+	+------------------------------------+----------+
+	| LUC_typeModeRequests               | V1.1
+	+------------------------------------+----------+
+	| LUC_typeModes                      | V1.2
+	+------------------------------------+----------+
+	| LUC_typeMonitoring                 | V1.2
+	+------------------------------------+----------+
+	| LUC_typeStateCommands              | V1.1
+	+------------------------------------+----------+
+	| LUC_typeStates                     | V1.2
+	+------------------------------------+----------+
+	| LUC_typeUnitModeStateTimes         | V1.2
+	+------------------------------------+----------+
+	---
+	Table: Helper Functions User Defined Types (UDTs) of Library of Unit Control
+	+------------------------------------+----------+
+	| Name                               | Version
+	+====================================+==========+
+	| LUC_typeButtons                    | V1.2
+	+------------------------------------+----------+
+	---
+	Table: History User Defined Types (UDTs) of Library of Unit Control
+	+------------------------------------+----------+
+	| Name                               | Version
+	+====================================+==========+
+	| LUC_typeModeState                  | V1.2
+	+------------------------------------+----------+
+	---
+	Table: Remote Control User Defined Types (UDTs) of Library of Unit Control
+	+------------------------------------+----------+
+	| Name                               | Version
+	+====================================+==========+
+	| LUC_typRemoteCtrlConfiguration     | V1.1
+	+------------------------------------+----------+
+	---
+	Table: Signal Stack User Defined Types (UDTs) of Library of Unit Control
+	+------------------------------------+----------+
+	| Name                               | Version
+	+====================================+==========+
+	| LUC_typeSignalStackByBool          | V1.1
+	+------------------------------------+----------+
+	| LUC_typeSignalStackByDInt          | V1.2
+	+------------------------------------+----------+
+	| LUC_typeSignalStackByDWord         | V1.2
+	+------------------------------------+----------+
+	| LUC_typeSignalStackByStatus        | V1.2
+	+------------------------------------+----------+
+	| LUC_typeSignalStackConfiguration   | V1.1
+	+------------------------------------+----------+
+	| LUC_typeSignalStackStateBehaviour  | V1.1
+	+------------------------------------+----------+
+	---
+	Table: Mode State Manager User Defined Types (UDTs) of Library of Unit Control
+	+------------------------------------+----------+
+	| Name                               | Version
+	+====================================+==========+
+	|LUC_typeCompleteCommandConfiguration| V1.2
+	+------------------------------------+----------+
+	| LUC_typeHoldCommandConfiguration   | V1.2
+	+------------------------------------+----------+
+	| LUC_typeModeConfiguration          | V1.2
+	+------------------------------------+----------+
+	|LUC_typeModeTransitionConfiguration | V1.2
+	+------------------------------------+----------+
+	| LUC_typeStateConfiguration         | V1.2
+	+------------------------------------+----------+
+	|LUC_typeStateMachineConfiguration   | V1.2
+	+------------------------------------+----------+
+	---
+	*/)
+	END_REGION PREAMBLE
+	
+	REGION APPENDIX
+	(/*
+	# Operation description (Operator)
+	This chapter gives you an overview of the user interfaces and shows you how to 
+	operate them.
+	
+	## Mode Request Faceplate
+	The mode command allows to change between the different modes of the unit.
+	
+	![LUC_ModeCommandFaceplate](LUC_ModeCommandaceplate.png "LUC Mode Faceplate")
+	
+	#### LUC Mode Request Faceplate Interface
+	![LUC_ModeCommandFaceplate](LUC_ModeCommandFaceplateInterface.png "LUC Mode Command Faceplate")
+	
+	#### Mode request interface
+	+-------+---------------------+--------------------------------------------------------------------------------+
+	| No.   | Parameter           | Function
+	+=======+=====================+================================================================================+
+	| 1     | toPLC               | Mode requests sent to the PLC from the HMI through a word type. 
+	+-------+---------------------+--------------------------------------------------------------------------------+
+	| 2     | fromPLC             | Properties of the mode request buttons sent from the PLC. 
+	|       |                     | a. Visibility 
+	|       |                     | b. Operator control allowed
+	|       |                     | c. Background color
+	+-------+---------------------+--------------------------------------------------------------------------------+
+	| 3     | ButtonTextList      | The text of the buttons is customized with a textlist. (See picture below)
+	+-------+---------------------+--------------------------------------------------------------------------------+
+	---
+	![LUC_ModeCommandFaceplateTextList](LUC_ModeCommandaceplateTextList.PNG "LUC Mode Command Faceplate Text List")
+	
+	
+	## State Command Faceplate
+	The state command provides the user an overview of the current state of the unit 
+	and allows the user to change between the different states. To be able to move to the 
+	right state, see the “state model” of the current mode.
+	
+	![LUC_StateCommandFaceplate](LUC_StateCommandFaceplate.png "LUC State Command Faceplate")
+	
+	#### LUC State Commands Faceplate Interface
+	 
+	![LUC_StateCommandFaceplate](LUC_StateCommandFaceplateInterface.png "LUC State Aditional Command Faceplate")
+	
+	#### State command interface
+	+-------+---------------------+--------------------------------------------------------------------------------+
+	| No.   | Parameter           | Function
+	+=======+=====================+================================================================================+
+	| 1     | toPLC               | State commands sent to the PLC from the HMI through a word type. 
+	+-------+---------------------+--------------------------------------------------------------------------------+
+	| 2     | fromPLC             | Properties of the state commands buttons sent from the PLC.
+	|       |                     | a. Operator control allowed
+	+-------+---------------------+--------------------------------------------------------------------------------+
+	---
+	
+	
+	## Interlink to parent faceplate
+	This library provides a faceplate to link or unlink an equipment module from a unit. The faceplate contains the following features:
+	--- 
+	![LUC_InterlinkToParent](LUC_InterlinkToParent.png "LUC Interlink To Parent")
+	
+	+-------+---------------------+--------------------------------------------------------------------------------+
+	| No.   | Object              | Function
+	+=======+=====================+================================================================================+
+	| 1     | Status              | Status of the equipment module. Green: Linked / Orange: Unlinked  
+	+-------+---------------------+--------------------------------------------------------------------------------+
+	| 2     | Link button         | Sends a link command, to link the equipment module to the unit. Just
+	|       |                     | allowed when the unit is the state aborted, stopped or idle.
+	+-------+---------------------+--------------------------------------------------------------------------------+
+	| 3     | Unlink button       | Sends a unlink command, to unlink the equipment module from the unit.
+	|       |                     | Just allowed when the unit is the state aborted, stopped or idle.
+	+-------+---------------------+--------------------------------------------------------------------------------+
+	---
+	
+	## Mode state history
+	A history of the previous states and mode is stored in the PLC. The last 15 steps of the state machine are provided. 
+	The FB LUC_UpdateModeStateHistory (called in FB CallUnit) updates that history upon each mode or state change. 
+	This information is sent to the LUC_ModeStateHistory faceplate which shows the last 15 steps of the state machine. 
+	
+	![LUC_ModeStateHistory](LUC_ModeStateHistory.png "LUC Mode State History")
+	
+	+-------+---------------------+--------------------------------------------------------------------------------+
+	| No.   | Object              | Function
+	+=======+=====================+================================================================================+
+	| 1     | Step number         | Number of step stored in the state machine history  
+	+-------+---------------------+--------------------------------------------------------------------------------+
+	| 2     | Mode                | Active mode in each step 
+	+-------+---------------------+--------------------------------------------------------------------------------+
+	| 3     | State               | Active state in each step 
+	+-------+---------------------+--------------------------------------------------------------------------------+
+	| 4     | Duration            | Duration of the step until a mode or state change 
+	+-------+---------------------+--------------------------------------------------------------------------------+
+	
+	## Signal stack 
+	
+	The LUC library provides a Dynamic Widget for a visual representation of the stack light. The stack light shows the current status of a unit.
+	
+	#### How the stack light works
+	
+	The stack light is composed of 9 segments, which are automatically and uniformly distributed among to the status of the unit.
+	
+	This means that for example, if the active status of the unit is represented with one color, the entire area of the
+	signaling column is illuminated in a single color to ensure maximum visibility.
+	
+	
+	![LUC_SignalStackSVGSample](LUC_SignalStackSVGDSample.png "LUC Signal Stack SVG Sample")
+	
+	If the active status of the unit is represented with multiple colors, the illuminated surface is split proportionally. If the segments
+	cannot be uniformly distributed, the last segment is assigned to the color with the highest
+	priority (highest position within the column). If there are several segments left, they are
+	distributed evenly according to the prioritization, i.e. the positioning in the column from top
+	to bottom.
+	
+	The prioritizations is given by the following chart:
+	+----------------+----------------------+
+	| Priority       | Color
+	+================+======================+
+	| 0              | Red 
+	+----------------+----------------------+
+	| 1              | Yellow 
+	+----------------+----------------------+
+	| 2              | Blue 
+	+----------------+----------------------+
+	| 3              | Green  
+	+----------------+----------------------+
+	| 4              | White 
+	+----------------+----------------------+
+	| 5              | User Defined
+	+----------------+----------------------+
+	---
+	#### How to use a dynamic widget 
+	
+	A dynamic widget is an SVG (Scalable Vector Graphics) object. To use this object in Tia Portal is necessary to have the SVG file stored in the following folder 
+	[project folder]\UserFiles\SvgControls.
+	
+	
+	![LUC_SignalStackSVGFolder](LUC_SignalStackSVGFolder.png "LUC Signal Stack SVG Folder")
+	
+	Once the file is stored, the inamic object will be able to use in the toolbox of the HMI set up. 
+	
+	![LUC_SignalStackSVGDinamic](LUC_SignalStackSVGDinamic.png "LUC Signal Stack SVG Dinamic")
+	
+	#### How to use and configure the stack light
+	
+	With the LUC library, for the stack light implementation, is delivered a SVG and a script to define how the colors are managed in the segments according to the active colors.
+	1. **SVG Stack light.**
+	The user should drag and drop the dynamic widget in the correspondent screen and fill the interface parameters. 
+	
+	![LUC_SignalStackSVGInterface](LUC_SignalStackSVGDInterface.png "LUC Signal Stack SVG Interface")
+	
+	The parameters are the following:
+	
+	* **Segments**: The stack light is composed by 9 segments, where the programmer has to assign a variable for each segment.
+	The colors of each segment is given by the variable mentioned. In this sample project, each value means a different color and flashing status.
+	
+	+----------------+----------------------+
+	| Value          | Meaning
+	+================+======================+
+	| 0              | Red solid
+	+----------------+----------------------+
+	| 1              | Red flashing
+	+----------------+----------------------+
+	| 2              | Yellow solid
+	+----------------+----------------------+
+	| 3              | Yellow flashing
+	+----------------+----------------------+
+	| 4              | Blue solid
+	+----------------+----------------------+
+	| 5              | Blue flashing
+	+----------------+----------------------+
+	| 6              | Green solid 
+	+----------------+----------------------+
+	| 7              | Green flashing
+	+----------------+----------------------+
+	| 8              | Horn solid
+	+----------------+----------------------+
+	| 9              | Horn flashing
+	+----------------+----------------------+
+	| 10             | White solid
+	+----------------+----------------------+
+	| 11             | White flashing
+	+----------------+----------------------+
+	| 12..31         | User Defined
+	+----------------+----------------------+
+	
+	---
+	
+	* **Power status**: The stack light will be powered on in case is required to activate a color. Otherwise, the stack light would be powered off.  
+	
+	2. **Script** : _getColorSegrments_
+	
+	    The script _getColorSegrments_ configure the segments according to how many colors are active to show the units status. The script receives the status of the unit (active colors) and 
+	    writes the configuration of the segments and the power status of the stacklight.
+	
+	    1. **Segments configuration**:
+	    The code define the segments configuration evaluating up to 5 active colors at the same time. In case there are multiple colors active, the assignment of the segments
+	    will follow the priorization show in the table of the subchapter _How the stack light works_ :
+	    * **1 color active**. The same color will be assign to all segments. 
+	    * **2 colors ative**. Half of the segments will show one color and the other half the second color.  
+	    * **3 colors ative**. Each color will be assigned to the stack light in 3 segments in a row.
+	    * **4 colors ative**. Each color will be assigned to the stack light in 2 segments in a row.
+	    * **5 colors ative**. the first 4 colors will be assigned to the stack light in 2 segments in a row, and the last color will be assigned to the last segment.
+	    2. **Power status**:
+	    The script evaluate if the status of the unit requires to activate any color. So, the stack light will be powered on in case there is required to a activate a color.
+	    In case is nor required to activate any color, the stack light will be powered off. 
+	
+	The script should be called in a _Scheduled tasks_, where this script will be called every time that the unit status changes. As a proposal, in the sample project 
+	the event which calls the script was implemented in the following way:
+	
+	![LUC_SignalStackScheduleTask](LUC_SignalStackScheduleTask.png "LUC Signal Stack Schedule Task")
+	
+	The user should create the HMI Internal variables _stacklightPower_ (Int) and _stacklightSegments_Unit_ (Array [0..9]of Int). In this variables the configuration of the power status and segments of the stacklight will be written accordingly
+	of the infromation of the status of the unit _UnitGlobalInterface.signalStack.statusByDWord_ send to the script.
+	
+	------
+	
+	## State Model
+	
+	The state model helps operator understand what the unit is doing and what is 
+	needed in order to move into a more productive state. The state model contains a 
+	set of predefined states divided into two categories.
+	1. Waiting states: the unit remains in a wait state until receiving a command to enter the next state. The waiting states include e.g. Idle, stopped, aborted etc.
+	2. Acting states: are states in which the unit must perform some temporary actions and move automatically into the next state when it is finished. Acting 
+	states end with “ing” and include e.g. Resetting, Starting, Clearing etc.
+	
+	
+	![LUC_StateModelFaceplate](LUC_StateModelFaceplate.png "LUC State Model Faceplate")
+	
+	
+	# LUC Custom Style
+	
+	In this library a style for the buttons is provided. The custom style file must be stored in the following location,[project folder]\UserFiles\Styles. 
+	This style must be used for the faceplates, in specific for the Mode Request and State Commands faceplate. 
+	
+	------
+	
+	
+	 
+	# Appendix
+	
+	## Service and support
+	
+	#### Industry Online Support
+	DO you have Any questions OR need assistance?
+	
+	Siemens Industry Online Support offers round the clock access TO our entire service AND support know-how AND portfolio.  
+	The Industry Online Support is the central address FOR information about our products, solutions AND services.  
+	Product information, manuals, downloads, FAQs, application examples AND videos, all information is accessible with just a few mouse clicks:  
+	https://support.industry.siemens.com
+	
+	#### Technical Support
+	The Technical Support OF Siemens Industry provides you fast AND competent support regarding all technical queries with numerous tailor-made offers - ranging from basic support TO individual support contracts. Please send queries TO Technical support via Web form:  
+	https://www.siemens.com/industry/supportrequest
+	
+	#### SITRAIN - Digital Industry Academy
+	We support you with our globally available training courses FOR Industry with practical experience, innovative learning methods AND a concept that's tailored to the customer's specific needs.  
+	FOR more information on our offered trainings AND courses, as well as their locations AND dates, refer TO our Web page:  
+	https://www.siemens.com/sitrain
+	
+	#### service offer
+	our range OF services includes the following:
+	* Plant data services
+	* Spare parts services
+	* Repair services
+	* On-site AND maintenance services
+	* Retrofitting AND modernization services
+	* Service programs AND contract's
+	
+	You can find detailed information on our range OF services in the service catalog Web page:  
+	https://support.industry.siemens.com/cs/sc  
+	
+	#### Industry Online support app
+	you will receive optimum support wherever you are with the "Siemens Industry Online Support" app. The app is available FOR iOS AND Android:  
+	https://support.industry.siemens.com/cs/ww/en/sc/2067
+	
+	------
+	
+	
+	*/)
+	    
+	    
+	(/*
+	## Links and Literature
+	+-----+--------------------------------------------------------------------------------------+
+	| No. |Topic     
+	+=====+======================================================================================+
+	| \1\ | Siemens Industry Online Support
+	|     | https://support.industry.siemens.com 
+	+-----+--------------------------------------------------------------------------------------+
+	| \2\ | Link to the entry page of the application example (not uploaded yet)
+	|     | https://support.industry.siemens.com/cs/ww/en/view/000000000
+	+-----+--------------------------------------------------------------------------------------+
+	| \3\ | Programming Guidelines and Programming Style guide for SIMATIC S7-1200 and S7-1500
+	|     | https://support.industry.siemens.com/cs/ww/en/view/81318674
+	+-----+--------------------------------------------------------------------------------------+
+	| \4\ | Guideline on Library Handling in Tia Portal
+	|     | https://support.industry.siemens.com/cs/ww/en/view/109747503
+	+-----+--------------------------------------------------------------------------------------+
+	| \5\ | Libraries in the TIA Portal
+	|     | https://support.industry.siemens.com/cs/ww/en/view/109738702
+	+-----+--------------------------------------------------------------------------------------+
+	
+	------
+	*/)
+	    
+	(/*
+	## Change documentation
+	
+	+-----------+-------------------+------------------------------------------------+
+	| Version   | Date              | Modifications    
+	+===========+===================+================================================+
+	| V1.0.0    | 12/2023           | First Version     
+	+-----------+-------------------+------------------------------------------------+
+	| V1.1.0    | 03/2024           | Behaviour improvement     
+	+-----------+-------------------+------------------------------------------------+
+	| V1.2.0    | 09/2024           | Behaviour improvements     
+	+-----------+-------------------+------------------------------------------------+
+	
+	*/)
+	    
+	END_REGION APPENDIX
+	
+END_FUNCTION
+

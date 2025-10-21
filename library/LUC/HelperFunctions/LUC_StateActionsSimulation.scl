@@ -1,0 +1,110 @@
+﻿FUNCTION_BLOCK "LUC_StateActionsSimulation"
+TITLE = StateActionsMaintenance
+{ S7_Optimized_Access := 'TRUE' ; Published := 'FALSE' }
+AUTHOR : Siemens_Digital_Industries
+FAMILY : LUC
+VERSION : 1.2
+//Simulation FB for demo and testing purposes
+   VAR_INPUT 
+      currentState : DInt;
+      timeStateComplete : Time;
+      timeExecuteState : Time;
+   END_VAR
+
+   VAR_OUTPUT 
+      stateComplete : Bool;
+      currentTimeStateComplete : Time;
+      currentTimeExecuteState : Time;
+   END_VAR
+
+   VAR 
+      statOldState { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : DInt;
+      instExecuteStateTimer {InstructionName := 'TON_TIME'; LibVersion := '1.0'; S7_SetPoint := 'False'} : TON_TIME;
+      instStateCompleteTimer {InstructionName := 'TON_TIME'; LibVersion := '1.0'; S7_SetPoint := 'False'} : TON_TIME;
+   END_VAR
+
+   VAR_TEMP 
+      tempStateChanged : Bool;
+      tempStateComplete : Bool;
+      tempExecuteComplete : Bool;
+      tempState : DInt;
+   END_VAR
+
+   VAR CONSTANT 
+      LPMLV2022_STATE_UNDEFINED : DInt := 0;
+      LPMLV2022_STATE_CLEARING : DInt := 1;
+      LPMLV2022_STATE_STOPPED : DInt := 2;
+      LPMLV2022_STATE_STARTING : DInt := 3;
+      LPMLV2022_STATE_IDLE : DInt := 4;
+      LPMLV2022_STATE_SUSPENDED : DInt := 5;
+      LPMLV2022_STATE_EXECUTE : DInt := 6;
+      LPMLV2022_STATE_STOPPING : DInt := 7;
+      LPMLV2022_STATE_ABORTING : DInt := 8;
+      LPMLV2022_STATE_ABORTED : DInt := 9;
+      LPMLV2022_STATE_HOLDING : DInt := 10;
+      LPMLV2022_STATE_HELD : DInt := 11;
+      LPMLV2022_STATE_UNHOLDING : DInt := 12;
+      LPMLV2022_STATE_SUSPENDING : DInt := 13;
+      LPMLV2022_STATE_UNSUSPENDING : DInt := 14;
+      LPMLV2022_STATE_RESETTING : DInt := 15;
+      LPMLV2022_STATE_COMPLETING : DInt := 16;
+      LPMLV2022_STATE_COMPLETED : DInt := 17;
+   END_VAR
+
+
+BEGIN
+	REGION BOCK INFO HEADER
+	  //===============================================================================
+	  // Siemens AG / (c)Copyright 2024
+	  //-------------------------------------------------------------------------------
+	  // Title:            LUC_StateActionsSimulation
+	  // Comment/Function: State model simulation FB for demo and testing purposes.   
+	  // Library/Family:   LUC - Library of Unit Controls
+	  // Author:           Siemens Digital Industries
+	  // Tested with:      S7-PLCSIM Advanced 6.0
+	  // Engineering:      TIA Portal V19
+	  // Restrictions:     -
+	  // Requirements:     -
+	  //-------------------------------------------------------------------------------
+	  // Change log table:
+	  // Version  | Date       | Expert in charge        | Changes applied
+	  //----------|------------|-------------------------|-----------------------------
+	  // 01.00.00 | 15.12.2023 | SIMATIC Systems Support | First released version
+	  // 01.01.00 | 21.06.2024 | SIMATIC Systems Support | No changes
+	  // 01.02.00 | 05.09.2024 | SIMATIC Systems Support | Optimized code.
+	  //===============================================================================
+	    
+	END_REGION
+	
+	// Delay of 2s if the current state is a transition state to simulate machine process
+	#tempState := #currentState;
+	
+	#tempStateChanged := #statOldState <> #tempState;
+	
+	#instStateCompleteTimer(IN := NOT #tempStateChanged AND
+	                        ((#tempState = #LPMLV2022_STATE_STARTING)
+	                        OR (#tempState = #LPMLV2022_STATE_SUSPENDING)
+	                        OR (#tempState = #LPMLV2022_STATE_UNSUSPENDING)
+	                        OR (#tempState = #LPMLV2022_STATE_UNHOLDING)
+	                        OR (#tempState = #LPMLV2022_STATE_HOLDING)
+	                        OR (#tempState = #LPMLV2022_STATE_COMPLETING)
+	                        OR (#tempState = #LPMLV2022_STATE_ABORTING)
+	                        OR (#tempState = #LPMLV2022_STATE_STOPPING)
+	                        OR (#tempState = #LPMLV2022_STATE_RESETTING)
+	                        OR (#tempState = #LPMLV2022_STATE_CLEARING)),
+	                        PT := #timeStateComplete,
+	                        ET => #currentTimeStateComplete,
+	                        Q => #tempStateComplete);
+	
+	#instExecuteStateTimer(IN := NOT #tempStateChanged AND
+	                       (#tempState = #LPMLV2022_STATE_EXECUTE),
+	                       PT := #timeExecuteState,
+	                       ET => #currentTimeStateComplete,
+	                       Q => #tempExecuteComplete);
+	 
+	 #statOldState := #tempState;
+	 
+	 #stateComplete := #tempStateComplete OR #tempExecuteComplete;
+	 
+END_FUNCTION_BLOCK
+

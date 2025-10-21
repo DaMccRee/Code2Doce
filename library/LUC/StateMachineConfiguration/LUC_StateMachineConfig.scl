@@ -1,0 +1,806 @@
+﻿TYPE "LUC_typeModeTransitionConfiguration"
+{ Published := 'FALSE' }
+VERSION : 0.1
+//Configure in which states a mode transition is allowed
+   STRUCT
+      clearing : Bool;   // Allow a mode transition to/from state Clearing
+      stopped : Bool := true;   // Allow a mode transition to/from state Stopped
+      starting : Bool;   // Allow a mode transition to/from state Starting
+      idle : Bool := true;   // Allow a mode transition to/from state Idle
+      suspended : Bool;   // Allow a mode transition to/from state Suspended
+      execute : Bool;   // Allow a mode transition to/from state Execute
+      stopping : Bool;   // Allow a mode transition to/from state Stopping
+      aborting : Bool;   // Allow a mode transition to/from state Aborting
+      aborted : Bool := true;   // Allow a mode transition to/from state Aborted
+      holding : Bool;   // Allow a mode transition to/from state Holding
+      held : Bool;   // Allow a mode transition to/from state Held
+      unholding : Bool;   // Allow a mode transition to/from state Unholding
+      suspending : Bool;   // Allow a mode transition to/from state Suspending
+      unsuspending : Bool;   // Allow a mode transition to/from state Unsuspending
+      resetting : Bool;   // Allow a mode transition to/from state Resetting
+      completing : Bool;   // Allow a mode transition to/from state Completing
+      completed : Bool;   // Allow a mode transition to/from state Completed
+   END_STRUCT;
+
+END_TYPE
+
+TYPE "LUC_typeModeConfiguration"
+TITLE = LUC_typeModeConfiguration
+{ Published := 'FALSE' }
+VERSION : 0.1
+//Configure which modes are enabled
+   STRUCT
+      production : Bool := true;   // Enable unit mode Production
+      maintenance : Bool := true;   // Enable unit mode Maintenance
+      manual : Bool := true;   // Enable mode Manual (Mandatory, always set)
+      userMode01 : Bool;   // Enable user-defined unit mode 01
+      userMode02 : Bool;   // Enable user-defined unit mode 02
+      userMode03 : Bool;   // Enable user-defined unit mode 03
+      userMode04 : Bool;   // Enable user-defined unit mode 04
+      userMode05 : Bool;   // Enable user-defined unit mode 05
+      userMode06 : Bool;   // Enable user-defined unit mode 06
+      userMode07 : Bool;   // Enable user-defined unit mode 07
+      userMode08 : Bool;   // Enable user-defined unit mode 08
+      userMode09 : Bool;   // Enable user-defined unit mode 09
+      userMode10 : Bool;   // Enable user-defined unit mode 10
+      userMode11 : Bool;   // Enable user-defined unit mode 11
+      userMode12 : Bool;   // Enable user-defined unit mode 12
+      userMode13 : Bool;   // Enable user-defined unit mode 13
+   END_STRUCT;
+
+END_TYPE
+
+TYPE "LUC_typeHoldCommandConfiguration"
+{ Published := 'FALSE' }
+VERSION : 0.1
+//Configure in which states a hold command is possible
+   STRUCT
+      idle : Bool;   // Transition from "Idle" to "Held" is possible
+      starting : Bool;   // Transition from "Starting" to "Held" is possible
+      suspended : Bool;   // Transition from "Suspended" to "Held" is possible
+      execute : Bool := true;   // Transition from "Execute" to "Held" is possible
+      unholding : Bool;   // Transition from "Unholding" to "Held" is possible
+      suspending : Bool;   // Transition from "Suspending" to "Held" is possible
+      unsuspending : Bool;   // Transition from "Unsuspending" to "Held" is possible
+      completing : Bool;   // Transition from "Completing" to "Held" is possible
+      completed : Bool;   // Transition from "Completed" to "Held" is possible
+   END_STRUCT;
+
+END_TYPE
+
+TYPE "LUC_typeCompleteCommandConfiguration"
+{ Published := 'FALSE' }
+VERSION : 0.1
+//Configure in which states a complete command is possible
+   STRUCT
+      suspended : Bool := true;   // The Complete control command is taken into account in state Suspended
+      execute : Bool := true;   // The Complete control command is taken into account in state Execute
+      held : Bool := true;   // The Complete control command is taken into account in state Held
+   END_STRUCT;
+
+END_TYPE
+
+TYPE "LUC_typeStateConfiguration"
+{ Published := 'FALSE' }
+VERSION : 0.1
+//Configure which states are enabled for each mode
+   STRUCT
+      clearing : Bool := true;   // Enable state Clearing
+      starting : Bool := true;   // Enable state Starting
+      suspended : Bool := true;   // Enable state Suspended
+      stopping : Bool := true;   // Enable state Stopping
+      aborting : Bool := true;   // Enable state Aborting
+      holding : Bool := true;   // Enable state Holding
+      held : Bool := true;   // Enable state Held
+      unholding : Bool := true;   // Enable state Unholding
+      suspending : Bool := true;   // Enable state Suspending
+      unsuspending : Bool := true;   // Enable state Unsuspending
+      resetting : Bool := true;   // Enable state Resetting
+      completing : Bool := true;   // Enable state Completing
+      completed : Bool := true;   // Enable state Completed
+   END_STRUCT;
+
+END_TYPE
+
+TYPE "LUC_typeStateMachineConfiguration"
+TITLE = LUC_typeStateMachineConfiguration
+{ Published := 'FALSE' }
+VERSION : 0.1
+//Configuration of the state machine
+   STRUCT
+      enableModes { S7_SetPoint := 'False'} : "LUC_typeModeConfiguration";
+      enableStates { S7_SetPoint := 'False'} : Array[0.."LPMLV2022_MAX_MODES_UPPER_LIM"] of "LUC_typeStateConfiguration" := [((), (), (), (), (), (), (), (), (), (), (), (), ()), ((), (), (), (), (), (), (), (), (), (), (), (), ()), ((), (), false, (), (), (), (), (), false, false, (), false, false), ((), false, false, (), (), false, false, false, false, false, (), false, false), ((), (), (), (), (), (), (), (), (), (), (), (), ()), ((), (), (), (), (), (), (), (), (), (), (), (), ()), ((), (), (), (), (), (), (), (), (), (), (), (), ()), ((), (), (), (), (), (), (), (), (), (), (), (), ()), ((), (), (), (), (), (), (), (), (), (), (), (), ())];
+      enableModeTransitions { S7_SetPoint := 'False'} : Array[0.."LPMLV2022_MAX_MODES_UPPER_LIM"] of "LUC_typeModeTransitionConfiguration";
+      enableHoldCommand { S7_SetPoint := 'False'} : "LUC_typeHoldCommandConfiguration";
+      enableCompleteCommand { S7_SetPoint := 'False'} : "LUC_typeCompleteCommandConfiguration";
+   END_STRUCT;
+
+END_TYPE
+
+TYPE "LPMLV2022_typeConfiguration"
+TITLE = LPMLV2022_typeConfiguration
+{ Published := 'FALSE' }
+VERSION : 0.1
+//Support: tech.team.motioncontrol@siemens.com
+   STRUCT
+      EnabledModesCfg : DWord := 16#0000_01FE;   // Bit locations within the DWORD represent Mode numbers. A value of 1 in a bit location [0-31] indicates that the corresponding Mode number is enabled. Mode 0 is an Invalid Mode, therefore bit 0 is unused
+      DisabledStatesCfg : Array[0.."LPMLV2022_MAX_MODES_UPPER_LIM"] of DWord;   // The array index represents the Mode number. Bit locations within the DWORD value represent State numbers. A value of 1 in a bit location indicates that the corresponding state number is disabled. State 0 is an Undefined State, therefore bit 0 is unused
+      ModeTransitionCfg : Array[0.."LPMLV2022_MAX_MODES_UPPER_LIM"] of DWord := [16#0, 8(16#0000_0214)];   // The array index represents the Mode number. Bit locations within the DWORD value represent State numbers. A value of 1 in a bit location indicates that a mode transition from the corresponding state number is allowed
+      holdCmdCfg : DWord := 16#0000_0060;   // Bit locations within the DWORD value represent State numbers. A value of 1 in a bit location indicates that the Hold control command is taken into account in the corresponding state. Note: a state change is only performed if the Holding/Held states are not disabled. The 'holdCmdCfg' can only be activated for the following states: Idle, Starting, Execute, Completing, Completed, Suspending, Suspended, Unsuspending, Unholding
+      completeCmdCfg : DWord := 16#0000_0860;   // Bit locations within the DWORD value represent State numbers. A value of 1 in a bit location indicates that the Complete control command is taken into account in the corresponding state. Note: a state change is only performed if the Completing/Completed states are not disabled. The 'completeCmdCfg' can only be activated for the following states: Execute, Suspended, Held
+   END_STRUCT;
+
+END_TYPE
+
+FUNCTION "LPMLV2022_ConfigureDisabledStatesCfg" : Void
+TITLE = LPMLV2022_ConfigureDisabledStatesCfg
+{ S7_Optimized_Access := 'TRUE' ; Published := 'FALSE' }
+AUTHOR : APC_ERLF
+FAMILY : OMAC
+VERSION : 1.0
+//The function generates a DWord value which represents the state configuration for one unit mode.
+   VAR_INPUT 
+      Clearing : Bool;   // TRUE: Disable state Clearing
+      Starting : Bool;   // TRUE: Disable state Starting
+      Suspended : Bool;   // TRUE: Disable state Suspended
+      Stopping : Bool;   // TRUE: Disable state Stopping
+      Aborting : Bool;   // TRUE: Disable state Aborting
+      Holding : Bool;   // TRUE: Disable state Holding
+      Held : Bool;   // TRUE: Disable state Held
+      Unholding : Bool;   // TRUE: Disable state Unholding
+      Suspending : Bool;   // TRUE: Disable state Suspending
+      Unsuspending : Bool;   // TRUE: Disable state Unsuspending
+      Resetting : Bool;   // TRUE: Disable state Resetting
+      Completing : Bool;   // TRUE: Disable state Completing
+      Completed : Bool;   // TRUE: Disable state Completed
+   END_VAR
+
+   VAR_OUTPUT 
+      DisabledStatesCfg : DWord;   // Disabled states configuration for one unit mode. Bit locations within the DWORD value represent State numbers
+   END_VAR
+
+
+BEGIN
+	REGION HEADER
+	    //===============================================================================
+	    // Siemens AG / (c)Copyright 2023
+	    //-------------------------------------------------------------------------------
+	    // Title:            FC LPMLV2022_ConfigureDisabledStatesCfg (FC 30111)
+	    // Comment/Function: The function generates a DWord value which represents
+	    //                   the state configuration for one unit mode.
+	    // Library/Family:   LPMLV2022
+	    // Author:           APC_ERLF
+	    // Tested with:      S7-1211 with FW version V4.2, S7-1511-1 PN with FW version V2.6
+	    // Engineering:      TIA Portal V19
+	    // Restrictions:     -
+	    // Requirements:     S7-1200 FW 4.2 / S7-1500 FW 2.6
+	    //-------------------------------------------------------------------------------
+	    // Change log table:
+	    // Version  | Date       | Expert in charge        | Changes applied
+	    //----------|------------|-------------------------|-----------------------------
+	    // 01.00.00 | 28.02.2023 | KT                      | First released version
+	    //===============================================================================
+	    
+	    
+	END_REGION
+	
+	
+	REGION DESCRIPTION
+	    (/*
+	This function allows the user to set the state configuration for every unit mode in 
+	the FB _LPMLV2022_UnitModeStateManager_ and the FB 
+	_LPMLV2022_UnitModeStateManagerBool_ easily. Of course, it is also possible to 
+	set the state configurations directly in the FB _LPMLV2022_UnitModeStateManager_
+	configuration.
+	
+	With the function, the user has to set the associated inputs for the different states 
+	to “TRUE”, e.g. _“Held := TRUE”_ for disabling the state _Held_.
+	
+	The function generates a DWord value which represents the state configuration for 
+	one unit mode. This value is bit coded and means that every bit represents a 
+	switch where states can be disabled or enabled for a unit mode, e.g. disabling the 
+	state _Held_ the bit number 11 has to be set to “TRUE”. As can be seen in the 
+	example the state numbers according to the OMAC standard also define the bit 
+	numbers in the DWord value (see Table - Description of the possible states).
+	
+	To write the state configuration from the function output to the according _“Unit 
+	Mode and State Manager”_, the output _DisabledStatesCfg_ has to be connected to 
+	the configuration of the corresponding FB _LPMLV2022_UnitModeStateManager_.
+	
+	
+	
+	NOTE 
+	:   According to the OMAC standard some states are mandatory (Stopped, Idle, 
+	Execute and Aborted) and cannot be disabled. If they are nevertheless disabled,
+	the _“Unit Mode and State Manager”_ will enable these states automatically and 
+	provide the corrected configuration as a DWord value at output 
+	_CurDisabledStates_.
+	*/)
+	    
+	    
+	END_REGION
+	
+	
+	// Initialize states configuration
+	#DisabledStatesCfg := 16#0000_0000;
+	
+	// Note: Stopped (.%X2), Idle (.%X4), Execute (.%X6) and Aborted (.%X9) are always present. They cannot be disabled
+	
+	// Set states configuration
+	#DisabledStatesCfg.%X1  := #Clearing;
+	#DisabledStatesCfg.%X3  := #Starting;
+	#DisabledStatesCfg.%X5  := #Suspended;
+	#DisabledStatesCfg.%X7  := #Stopping;
+	#DisabledStatesCfg.%X8  := #Aborting;
+	#DisabledStatesCfg.%X10 := #Holding;
+	#DisabledStatesCfg.%X11 := #Held;
+	#DisabledStatesCfg.%X12 := #Unholding;
+	#DisabledStatesCfg.%X13 := #Suspending;
+	#DisabledStatesCfg.%X14 := #Unsuspending;
+	#DisabledStatesCfg.%X15 := #Resetting;
+	#DisabledStatesCfg.%X16 := #Completing;
+	#DisabledStatesCfg.%X17 := #Completed;
+END_FUNCTION
+
+FUNCTION "LPMLV2022_ConfigureModeTransitionCfg" : Void
+TITLE = LPMLV2022_ConfigureModeTransitionCfg
+{ S7_Optimized_Access := 'TRUE' ; Published := 'FALSE' }
+AUTHOR : APC_ERLF
+FAMILY : OMAC
+VERSION : 1.0
+//The function generates a DWord value which represents the state configuration for one unit mode.
+   VAR_INPUT 
+      Clearing : Bool;   // TRUE: Allow a mode transition to/from state Clearing
+      Stopped : Bool;   // TRUE: Allow a mode transition to/from state Stopped
+      Starting : Bool;   // TRUE: Allow a mode transition to/from state Starting
+      Idle : Bool;   // TRUE: Allow a mode transition to/from state Idle
+      Suspended : Bool;   // TRUE: Allow a mode transition to/from state Suspended
+      Execute : Bool;   // TRUE: Allow a mode transition to/from state Execute
+      Stopping : Bool;   // TRUE: Allow a mode transition to/from state Stopping
+      Aborting : Bool;   // TRUE: Allow a mode transition to/from state Aborting
+      Aborted : Bool;   // TRUE: Allow a mode transition to/from state Aborted
+      Holding : Bool;   // TRUE: Allow a mode transition to/from state Holding
+      Held : Bool;   // TRUE: Allow a mode transition to/from state Held
+      Unholding : Bool;   // TRUE: Allow a mode transition to/from state Unholding
+      Suspending : Bool;   // TRUE: Allow a mode transition to/from state Suspending
+      Unsuspending : Bool;   // TRUE: Allow a mode transition to/from state Unsuspending
+      Resetting : Bool;   // TRUE: Allow a mode transition to/from state Resetting
+      Completing : Bool;   // TRUE: Allow a mode transition to/from state Completing
+      Completed : Bool;   // TRUE: Allow a mode transition to/from state Completed
+   END_VAR
+
+   VAR_OUTPUT 
+      ModeTransitionCfg : DWord;   // Mode Transition Configuration for one unit mode. Bit locations within the DWORD value represent State numbers
+   END_VAR
+
+
+BEGIN
+	REGION HEADER
+	    //===============================================================================
+	    // Siemens AG / (c)Copyright 2023
+	    //-------------------------------------------------------------------------------
+	    // Title:            FC LPMLV2022_ConfigureModeTransitionCfg (FC 30112)
+	    // Comment/Function: The function generates a DWord value which represents
+	    //                   the state configuration for one unit mode.
+	    // Library/Family:   LPMLV2022
+	    // Author:           APC_ERLF
+	    // Tested with:      S7-1211 with FW version V4.2, S7-1511-1 PN with FW version V2.6
+	    // Engineering:      TIA Portal V19
+	    // Restrictions:     -
+	    // Requirements:     S7-1200 FW 4.2 / S7-1500 FW 2.6
+	    //-------------------------------------------------------------------------------
+	    // Change log table:
+	    // Version  | Date       | Expert in charge        | Changes applied
+	    //----------|------------|-------------------------|-----------------------------
+	    // 01.00.00 | 28.02.2023 | KT                      | First released version
+	    //===============================================================================
+	END_REGION
+	
+	
+	REGION DESCRIPTION
+	    (/*
+	This function allows the user to set the Mode Transition Configuration for one unit 
+	mode of the FB _LPMLV2022_UnitModeStateManager_ and the FB 
+	_LPMLV2022_UnitModeStateManagerBool_ easily. The output of this function can 
+	directly be assigned to the _LPMLV2022_UnitModeStateManager_ configuration 
+	ModeTransitionCfg[<unit mode>]. The bit locations within the _ModeTransitionCfg_
+	DWord represent state numbers. A set bit means, that a mode transition to or from 
+	the corresponding state is allowed. Note, that the corresponding state bit must be 
+	set for both the current mode and the requested mode.
+	
+	NOTE
+	:   This function is only needed, if another configuration than the default 
+	configuration of the _ModeTransitionCfg_ of the 
+	_LPMLV2022_UnitModeStateManager_ shall be used (default: 16#0000_0214, i.e. 
+	a mode change is possible in the states Stopped, Idle and Aborted).
+	*/)
+	    
+	    
+	END_REGION
+	
+	// Initialize states configuration
+	#ModeTransitionCfg := 16#0000_0000;
+	
+	// Set states configuration
+	#ModeTransitionCfg.%X1  := #Clearing;
+	#ModeTransitionCfg.%X2  := #Stopped;
+	#ModeTransitionCfg.%X3  := #Starting;
+	#ModeTransitionCfg.%X4  := #Idle;
+	#ModeTransitionCfg.%X5  := #Suspended;
+	#ModeTransitionCfg.%X6  := #Execute;
+	#ModeTransitionCfg.%X7  := #Stopping;
+	#ModeTransitionCfg.%X8  := #Aborting;
+	#ModeTransitionCfg.%X9  := #Aborted;
+	#ModeTransitionCfg.%X10 := #Holding;
+	#ModeTransitionCfg.%X11 := #Held;
+	#ModeTransitionCfg.%X12 := #Unholding;
+	#ModeTransitionCfg.%X13 := #Suspending;
+	#ModeTransitionCfg.%X14 := #Unsuspending;
+	#ModeTransitionCfg.%X15 := #Resetting;
+	#ModeTransitionCfg.%X16 := #Completing;
+	#ModeTransitionCfg.%X17 := #Completed;
+END_FUNCTION
+
+FUNCTION "LPMLV2022_ConfigureHoldCmdCfg" : Void
+TITLE = LPMLV2022_ConfigureHoldCmdCfg
+{ S7_Optimized_Access := 'TRUE' ; Published := 'FALSE' }
+AUTHOR : APC_ERLF
+FAMILY : OMAC
+VERSION : 1.0
+//The function generates a DWord value which represents the state configuration for all unit modes. 
+// Note: Only the inputs 'Suspended' and 'Execute' must be set to comply with ANSI/ISA-TR88.00.02-2022
+   VAR_INPUT 
+      Starting : Bool;   // TRUE: The Hold control command is taken into account in state Starting
+      Idle : Bool;   // TRUE: The Hold control command is taken into account in state Idle
+      Suspended : Bool;   // TRUE: The Hold control command is taken into account in state Suspended
+      Execute : Bool;   // TRUE: The Hold control command is taken into account in state Execute
+      Unholding : Bool;   // TRUE: The Hold control command is taken into account in state Unholding
+      Suspending : Bool;   // TRUE: The Hold control command is taken into account in state Suspending
+      Unsuspending : Bool;   // TRUE: The Hold control command is taken into account in state Unsuspending
+      Completing : Bool;   // TRUE: The Hold control command is taken into account in state Completing
+      Completed : Bool;   // TRUE: The Hold control command is taken into account in state Completed
+   END_VAR
+
+   VAR_OUTPUT 
+      holdCmdCfg : DWord;   // Hold control command configuration for all unit modes (one config. for all modes). Bit locations within the DWORD value represent State numbers
+   END_VAR
+
+
+BEGIN
+	REGION HEADER
+	    //===============================================================================
+	    // Siemens AG / (c)Copyright 2023
+	    //-------------------------------------------------------------------------------
+	    // Title:            FC LPMLV2022_ConfigureHoldCmdCfg (FC 30113)
+	    // Comment/Function: The function generates a DWord value which represents
+	    //                   the state configuration for all unit modes.
+	    //                
+	    //                Note
+	    //                : Only the inputs 'Suspended' and 'Execute' must be set
+	    //                      to comply with ANSI/ISA-TR88.00.02-2022
+	    // Library/Family:   LPMLV2022
+	    // Author:           APC_ERLF
+	    // Tested with:      S7-1211 with FW version V4.2, S7-1511-1 PN with FW version V2.6
+	    // Engineering:      TIA Portal V19
+	    // Restrictions:     -
+	    // Requirements:     S7-1200 FW 4.2 / S7-1500 FW 2.6
+	    //-------------------------------------------------------------------------------
+	    // Change log table:
+	    // Version  | Date       | Expert in charge        | Changes applied
+	    //----------|------------|-------------------------|-----------------------------
+	    // 01.00.00 | 28.02.2023 | KT                      | First released version
+	    //===============================================================================
+	END_REGION
+	
+	
+	REGION DESCRIPTION
+	    (/*
+	This function allows the user to set the Hold control command configuration for all 
+	unit modes of the _LPMLV2022_UnitModeStateManager_ easily (one config. for all 
+	modes). The output of this function can directly be assigned to the 
+	_LPMLV2022_UnitModeStateManager_ configuration _holdCmdCfg_. The bit locations 
+	within the _holdCmdCfg_ DWord represent state numbers. A set bit means, that the 
+	Hold command is taken into account by the _LPMLV2022_UnitModeStateManager_
+	in the corresponding state.
+	
+	
+	NOTE
+	:   This function is only needed, if another configuration than the default 
+	configuration of the holdCmdCfg of the LPMLV2022_UnitModeStateManager 
+	shall be used (default: 16#0000_0060, i.e. only the bits for the states Suspended 
+	and Execute are set to comply with ANSI/ISA-TR88.00.02-2022).
+	*/)
+	    
+	    
+	END_REGION
+	
+	// Initialize states configuration
+	#holdCmdCfg := 16#0000_0000;
+	
+	// Set states configuration
+	#holdCmdCfg.%X3  := #Starting;
+	#holdCmdCfg.%X4  := #Idle;
+	#holdCmdCfg.%X5  := #Suspended;
+	#holdCmdCfg.%X6  := #Execute;
+	#holdCmdCfg.%X12 := #Unholding;
+	#holdCmdCfg.%X13 := #Suspending;
+	#holdCmdCfg.%X14 := #Unsuspending;
+	#holdCmdCfg.%X16 := #Completing;
+	#holdCmdCfg.%X17 := #Completed;
+END_FUNCTION
+
+FUNCTION "LPMLV2022_ConfigureCompleteCmdCfg" : Void
+TITLE = LPMLV2022_ConfigureCompleteCmdCfg
+{ S7_Optimized_Access := 'TRUE' ; Published := 'FALSE' }
+AUTHOR : APC_ERLF
+FAMILY : OMAC
+VERSION : 1.0
+//The function generates a DWord value which represents the state configuration for all unit modes.
+// Note: All inputs must be set to comply with ANSI/ISA-TR88.00.02-2022
+   VAR_INPUT 
+      Suspended : Bool;   // TRUE: The Complete control command is taken into account in state Suspended
+      Execute : Bool;   // TRUE: The Complete control command is taken into account in state Execute
+      Held : Bool;   // TRUE: The Complete control command is taken into account in state Held
+   END_VAR
+
+   VAR_OUTPUT 
+      completeCmdCfg : DWord;   // Complete control command configuration for all unit modes (one config. for all modes). Bit locations within the DWORD value represent State numbers
+   END_VAR
+
+
+BEGIN
+	REGION HEADER
+	    //===============================================================================
+	    // Siemens AG / (c)Copyright 2023
+	    //-------------------------------------------------------------------------------
+	    // Title:            FC LPMLV2022_ConfigureCompleteCmdCfg (FC 30114)
+	    // Comment/Function: The function generates a DWord value which represents
+	    //                   the state configuration for all unit modes.
+	    //                
+	    //                Note
+	    //                : All inputs must be set TO comply with ANSI/ISA-TR88.00.02-2022
+	    // Library/Family:   LPMLV2022
+	    // Author:           APC_ERLF
+	    // Tested with:      S7-1211 with FW version V4.2, S7-1511-1 PN with FW version V2.6
+	    // Engineering:      TIA Portal V19
+	    // Restrictions:     -
+	    // Requirements:     S7-1200 FW 4.2 / S7-1500 FW 2.6
+	    //-------------------------------------------------------------------------------
+	    // Change log table:
+	    // Version  | Date       | Expert in charge        | Changes applied
+	    //----------|------------|-------------------------|-----------------------------
+	    // 01.00.00 | 28.02.2023 | KT                      | First released version
+	    //===============================================================================
+	END_REGION
+	
+	
+	REGION DESCRIPTION
+	(/*
+	This function allows the user to set the Complete control command configuration 
+	for all unit modes of the _LPMLV2022_UnitModeStateManager_ and the FB 
+	_LPMLV2022_UnitModeStateManagerBool_ easily (one config. for all modes). The 
+	output of this function can directly be assigned to the 
+	_LPMLV2022_UnitModeStateManager_ configuration _completeCmdCfg_. The bit 
+	locations within the _completeCmdCfg_ DWord represent state numbers. A set bit 
+	means, that the Complete command is taken into account by the 
+	_LPMLV2022_UnitModeStateManager_ in the corresponding state.
+	
+	
+	NOTE
+	:   This function is only needed, if another configuration than the default 
+	configuration of the completeCmdCfg of the 
+	LPMLV2022_UnitModeStateManager shall be used (default: 16#0000_0860, i.e. 
+	the bits for the states Suspended, Execute and Held are set to comply with 
+	ANSI/ISA-TR88.00.02-2022).
+	*/)
+	    
+	    
+	END_REGION
+	
+	// Initialize states configuration
+	#completeCmdCfg := 16#0000_0000;
+	
+	// Set states configuration
+	#completeCmdCfg.%X5  := #Suspended;
+	#completeCmdCfg.%X6  := #Execute;
+	#completeCmdCfg.%X11 := #Held;
+END_FUNCTION
+
+FUNCTION "LPMLV2022_ConfigureEnabledModesCfg" : Void
+TITLE = LPMLV2022_ConfigureEnabledModesCfg
+{ S7_Optimized_Access := 'TRUE' ; Published := 'FALSE' }
+AUTHOR : APC_ERLF
+FAMILY : OMAC
+VERSION : 1.0
+//The function generates the unit mode configuration as DWord.
+   VAR_INPUT 
+      ProductionMode : Bool;   // TRUE: Enable unit mode Production
+      MaintenanceMode : Bool;   // TRUE: Enable unit mode Maintenance
+      UserMode01 : Bool;   // TRUE: Enable user-defined unit mode 01
+      UserMode02 : Bool;   // TRUE: Enable user-defined unit mode 02
+      UserMode03 : Bool;   // TRUE: Enable user-defined unit mode 03
+      UserMode04 : Bool;   // TRUE: Enable user-defined unit mode 04
+      UserMode05 : Bool;   // TRUE: Enable user-defined unit mode 05
+      UserMode06 : Bool;   // TRUE: Enable user-defined unit mode 06
+      UserMode07 : Bool;   // TRUE: Enable user-defined unit mode 07
+      UserMode08 : Bool;   // TRUE: Enable user-defined unit mode 08
+      UserMode09 : Bool;   // TRUE: Enable user-defined unit mode 09
+      UserMode10 : Bool;   // TRUE: Enable user-defined unit mode 10
+      UserMode11 : Bool;   // TRUE: Enable user-defined unit mode 11
+      UserMode12 : Bool;   // TRUE: Enable user-defined unit mode 12
+      UserMode13 : Bool;   // TRUE: Enable user-defined unit mode 13
+      UserMode14 : Bool;   // TRUE: Enable user-defined unit mode 14
+      UserMode15 : Bool;   // TRUE: Enable user-defined unit mode 15
+      UserMode16 : Bool;   // TRUE: Enable user-defined unit mode 16
+      UserMode17 : Bool;   // TRUE: Enable user-defined unit mode 17
+      UserMode18 : Bool;   // TRUE: Enable user-defined unit mode 18
+      UserMode19 : Bool;   // TRUE: Enable user-defined unit mode 19
+      UserMode20 : Bool;   // TRUE: Enable user-defined unit mode 20
+      UserMode21 : Bool;   // TRUE: Enable user-defined unit mode 21
+      UserMode22 : Bool;   // TRUE: Enable user-defined unit mode 22
+      UserMode23 : Bool;   // TRUE: Enable user-defined unit mode 23
+      UserMode24 : Bool;   // TRUE: Enable user-defined unit mode 24
+      UserMode25 : Bool;   // TRUE: Enable user-defined unit mode 25
+      UserMode26 : Bool;   // TRUE: Enable user-defined unit mode 26
+      UserMode27 : Bool;   // TRUE: Enable user-defined unit mode 27
+      UserMode28 : Bool;   // TRUE: Enable user-defined unit mode 28
+   END_VAR
+
+   VAR_OUTPUT 
+      EnabledModesCfg : DWord;   // Enabled unit modes configuration
+   END_VAR
+
+
+BEGIN
+	REGION HEADER
+	    //===============================================================================
+	    // Siemens AG / (c)Copyright 2023
+	    //-------------------------------------------------------------------------------
+	    // Title:            FC LPMLV2022_ConfigureEnabledModesCfg (FC 30110)
+	    // Comment/Function: The function generates the unit mode configuration as DWord.
+	    // Library/Family:   LPMLV2022
+	    // Author:           APC_ERLF
+	    // Tested with:      S7-1211 with FW version V4.2, S7-1511-1 PN with FW version V2.6
+	    // Engineering:      TIA Portal V19
+	    // Restrictions:     -
+	    // Requirements:     S7-1200 FW 4.2 / S7-1500 FW 2.6
+	    //-------------------------------------------------------------------------------
+	    // Change log table:
+	    // Version  | Date       | Expert in charge        | Changes applied
+	    //----------|------------|-------------------------|-----------------------------
+	    // 01.00.00 | 28.02.2023 | KT                      | First released version
+	    //===============================================================================    
+	    
+	END_REGION
+	
+	
+	REGION DESCRIPTION
+	    (/*
+	This function allows the user to set the unit mode configuration for the FB 
+	_LPMLV2022_UnitModeStateManager_ and the FB 
+	_LPMLV2022_UnitModeStateManagerBool_ easily. Of course, it is also possible to 
+	set the unit mode configuration directly in the FB 
+	_LPMLV2022_UnitModeStateManager_ configuration.
+	
+	With the function, the user has to set the associated inputs for the different unit 
+	modes to “TRUE”, e.g. _“MaintenanceMode := TRUE”_ for enabling the unit mode 
+	_Maintenance_.
+	
+	To write the unit mode configuration from the function output to the according _“Unit 
+	Mode and State Manager”_, the output _EnabledModesCfg_ has to be assigned to the 
+	configuration of the corresponding FB _LPMLV2022_UnitModeStateManager_.
+	
+	
+	NOTE
+	:   The unit mode _Manual_ is mandatory and is therefore always enabled, i.e. no 
+	input exists at the FC _LPMLV2022_ConfigureEnabledModesCfg_ for mode 
+	_Manual_. If the mode _Manual_ is nevertheless disabled at the _“Unit Mode and State 
+	Manager”_, it will automatically be enabled.
+	*/)
+	    
+	    
+	    
+	    
+	    
+	END_REGION
+	
+	// Initialize unitMode configuration
+	#EnabledModesCfg := 16#0000_0008; // Note: mode Manual (EnabledModesCfg.%X3) is mandatory
+	
+	// Set unitMode configuration
+	#EnabledModesCfg.%X1  := #ProductionMode;
+	#EnabledModesCfg.%X2  := #MaintenanceMode;
+	#EnabledModesCfg.%X4  := #UserMode01;
+	#EnabledModesCfg.%X5  := #UserMode02;
+	#EnabledModesCfg.%X6  := #UserMode03;
+	#EnabledModesCfg.%X7  := #UserMode04;
+	#EnabledModesCfg.%X8  := #UserMode05;
+	#EnabledModesCfg.%X9  := #UserMode06;
+	#EnabledModesCfg.%X10 := #UserMode07;
+	#EnabledModesCfg.%X11 := #UserMode08;
+	#EnabledModesCfg.%X12 := #UserMode09;
+	#EnabledModesCfg.%X13 := #UserMode10;
+	#EnabledModesCfg.%X14 := #UserMode11;
+	#EnabledModesCfg.%X15 := #UserMode12;
+	#EnabledModesCfg.%X16 := #UserMode13;
+	#EnabledModesCfg.%X17 := #UserMode14;
+	#EnabledModesCfg.%X18 := #UserMode15;
+	#EnabledModesCfg.%X19 := #UserMode16;
+	#EnabledModesCfg.%X20 := #UserMode17;
+	#EnabledModesCfg.%X21 := #UserMode18;
+	#EnabledModesCfg.%X22 := #UserMode19;
+	#EnabledModesCfg.%X23 := #UserMode20;
+	#EnabledModesCfg.%X24 := #UserMode21;
+	#EnabledModesCfg.%X25 := #UserMode22;
+	#EnabledModesCfg.%X26 := #UserMode23;
+	#EnabledModesCfg.%X27 := #UserMode24;
+	#EnabledModesCfg.%X28 := #UserMode25;
+	#EnabledModesCfg.%X29 := #UserMode26;
+	#EnabledModesCfg.%X30 := #UserMode27;
+	#EnabledModesCfg.%X31 := #UserMode28;
+END_FUNCTION
+
+FUNCTION "LUC_StateMachineConfig" : Void
+TITLE = LUC_StateMachineConfig
+{ S7_Optimized_Access := 'TRUE' ; Published := 'FALSE' }
+AUTHOR : 'Siemens Digital Industries'
+FAMILY : LUC
+VERSION : 0.1
+//This block transforms the boolean configuration done in the DB Configuration of the disabled states and mode transitions into a standard structure.  The standard user defined type _LPMLV2022_typeConfiguration_ will be used in the _LPML_ModeStateManager_ . 
+   VAR_INPUT 
+      stateMachineConfig : "LUC_typeStateMachineConfiguration";   // Configuration of the state machine in a boolean structure
+   END_VAR
+
+   VAR_OUTPUT 
+      lpmlModeStateManagerConfig : "LPMLV2022_typeConfiguration";   // Configuration of the state machine in a DWord structure
+   END_VAR
+
+   VAR_TEMP 
+      tempIndex : Int;   // Temporary variable for loop handling
+      tempUpperBound : Int;   // Temporary variable to save maximum elements of an array
+      tempLowerBound : Int;   // Temporary variable to save minimum elements of an array
+   END_VAR
+
+
+BEGIN
+	REGION BLOCK INFO HEADER
+	  //===============================================================================
+	  // Siemens AG / (c)Copyright 2024
+	  //-------------------------------------------------------------------------------
+	  // Title:            LUC_StateMachineConfig
+	  // Comment/Function: This block transforms the boolean configuration done in the DB Configuration of the disabled states and mode transitions into a standard structure.  The standard user defined type _LPMLV2022_typeConfiguration_ will be used in the _LPML_ModeStateManager_ . 
+	  // Library/Family:   LUC - Library of Unit Control
+	  // Author:           Siemens Digital Industries
+	  // Tested with:      S7-PLCSIM Advanced V6.0 
+	  // Engineering:      TIA Portal V19
+	  // Restrictions:     -
+	  // Requirements:     -
+	  //-------------------------------------------------------------------------------
+	  // Change log table:
+	  // Version  | Date       | Expert in charge        | Changes applied
+	  //----------|------------|-------------------------|-----------------------------
+	  // 01.00.00 | 15.12.2023 | SIMATIC Systems Support | First released version
+	  // 01.01.00 | 21.06.2024 | SIMATIC Systems Support | Implemented state model configuration for all possible modes
+	  // 01.02.00 | 05.09.2024 | SIMATIC Systems Support | Optimized code.
+	  //===============================================================================
+	END_REGION BLOCK INFO HEADER
+	
+	REGION DESCRIPTION
+	(/*
+	To obtain the _stateModeManagerConfiguration_ is mandatory to create a __Configuration DB__ where the states and transitions of each mode of the model state should be be configured. 
+	* Modes.
+	The user can define to which modes is permitted to do the mode request change from each mode. The structure to define them is by boolean variables.  
+	* States.
+	The definition of the states of each mode is configured by enabling the states that won't be used per each mode. The structure to define them is by boolean variables.  
+	* Transitions. 
+	The definition of the transitions from which state is allowed to change the mode of a Unit. The structure to define them is by boolean variables. 
+	* Hold.
+	The definition of the states from which the Unit will be able to change into _Hold_ state. The structure to define them is by boolean variables. 
+	* Complete.
+	The definition of the states from which the Unit will be able to change into _Complete_ state. The structure to define them is by boolean variables. 
+	
+	![LUC_DBConfig](ConfigurationDB.png "Configuration StateModelConfig")
+	
+	This block will transform the boolean configuration data into a user data type provided by the LPML library _LPMLV2022_typeConfiguration_ :
+	
+	
+	![LUC_DBConfig](DBConfigResault.png "Configuration StateModelConfig")
+	*/)
+	END_REGION DESCRIPTION
+	
+	REGION EVALUATION 
+	    //Enabled Modes 
+	    // WARNING: The manual mode is mandatory, so it is not needed to assign it in the interface
+	    "LPMLV2022_ConfigureEnabledModesCfg"(ProductionMode := #stateMachineConfig.enableModes.production,
+	                                         MaintenanceMode := #stateMachineConfig.enableModes.maintenance,
+	                                         UserMode01 := #stateMachineConfig.enableModes.userMode01,
+	                                         UserMode02 := #stateMachineConfig.enableModes.userMode02,
+	                                         UserMode03 := #stateMachineConfig.enableModes.userMode03,
+	                                         UserMode04 := #stateMachineConfig.enableModes.userMode04,
+	                                         UserMode05 := #stateMachineConfig.enableModes.userMode05,
+	                                         UserMode06 := #stateMachineConfig.enableModes.userMode06,
+	                                         UserMode07 := #stateMachineConfig.enableModes.userMode07,
+	                                         UserMode08 := #stateMachineConfig.enableModes.userMode08,
+	                                         UserMode09 := #stateMachineConfig.enableModes.userMode09,
+	                                         UserMode10 := #stateMachineConfig.enableModes.userMode10,
+	                                         UserMode11 := #stateMachineConfig.enableModes.userMode11,
+	                                         UserMode12 := #stateMachineConfig.enableModes.userMode12,
+	                                         UserMode13 := #stateMachineConfig.enableModes.userMode13,
+	                                         UserMode14 := FALSE,
+	                                         UserMode15 := FALSE,
+	                                         UserMode16 := FALSE,
+	                                         UserMode17 := FALSE,
+	                                         UserMode18 := FALSE,
+	                                         UserMode19 := FALSE,
+	                                         UserMode20 := FALSE,
+	                                         UserMode21 := FALSE,
+	                                         UserMode22 := FALSE,
+	                                         UserMode23 := FALSE,
+	                                         UserMode24 := FALSE,
+	                                         UserMode25 := FALSE,
+	                                         UserMode26 := FALSE,
+	                                         UserMode27 := FALSE,
+	                                         UserMode28 := FALSE,
+	                                         EnabledModesCfg => #lpmlModeStateManagerConfig.EnabledModesCfg);
+	    
+	    //Configuration of the OMAC State Model per mode
+	    FOR #tempIndex := 0 TO _."LPMLV2022_MAX_MODES_UPPER_LIM" DO
+	        // Mode 0 is defined as Mode_Invalid and not uused
+	        //State Configuration. Configuration of active states depending on the mode.
+	        "LPMLV2022_ConfigureDisabledStatesCfg"(Clearing := NOT #stateMachineConfig.enableStates[#tempIndex].clearing,
+	                                               Starting := NOT #stateMachineConfig.enableStates[#tempIndex].starting,
+	                                               Suspended := NOT #stateMachineConfig.enableStates[#tempIndex].suspended,
+	                                               Stopping := NOT #stateMachineConfig.enableStates[#tempIndex].stopping,
+	                                               Aborting := NOT #stateMachineConfig.enableStates[#tempIndex].aborting,
+	                                               Holding := NOT #stateMachineConfig.enableStates[#tempIndex].holding,
+	                                               Held := NOT #stateMachineConfig.enableStates[#tempIndex].held,
+	                                               Unholding := NOT #stateMachineConfig.enableStates[#tempIndex].unholding,
+	                                               Suspending := NOT #stateMachineConfig.enableStates[#tempIndex].suspending,
+	                                               Unsuspending := NOT #stateMachineConfig.enableStates[#tempIndex].unsuspending,
+	                                               Resetting := NOT #stateMachineConfig.enableStates[#tempIndex].resetting,
+	                                               Completing := NOT #stateMachineConfig.enableStates[#tempIndex].completing,
+	                                               Completed := NOT #stateMachineConfig.enableStates[#tempIndex].completed,
+	                                               DisabledStatesCfg => #lpmlModeStateManagerConfig.DisabledStatesCfg[#tempIndex]);
+	        
+	        //Transition Configuration. Configuration of in which states is allowed to change the mode of the unit.
+	        "LPMLV2022_ConfigureModeTransitionCfg"(Clearing := #stateMachineConfig.enableModeTransitions[#tempIndex].clearing,
+	                                               Stopped := #stateMachineConfig.enableModeTransitions[#tempIndex].stopped,
+	                                               Starting := #stateMachineConfig.enableModeTransitions[#tempIndex].starting,
+	                                               Idle := #stateMachineConfig.enableModeTransitions[#tempIndex].idle,
+	                                               Suspended := #stateMachineConfig.enableModeTransitions[#tempIndex].suspended,
+	                                               Execute := #stateMachineConfig.enableModeTransitions[#tempIndex].execute,
+	                                               Stopping := #stateMachineConfig.enableModeTransitions[#tempIndex].stopping,
+	                                               Aborting := #stateMachineConfig.enableModeTransitions[#tempIndex].aborting,
+	                                               Aborted := #stateMachineConfig.enableModeTransitions[#tempIndex].aborted,
+	                                               Holding := #stateMachineConfig.enableModeTransitions[#tempIndex].holding,
+	                                               Held := #stateMachineConfig.enableModeTransitions[#tempIndex].held,
+	                                               Unholding := #stateMachineConfig.enableModeTransitions[#tempIndex].unholding,
+	                                               Suspending := #stateMachineConfig.enableModeTransitions[#tempIndex].suspending,
+	                                               Unsuspending := #stateMachineConfig.enableModeTransitions[#tempIndex].unsuspending,
+	                                               Resetting := #stateMachineConfig.enableModeTransitions[#tempIndex].resetting,
+	                                               Completing := #stateMachineConfig.enableModeTransitions[#tempIndex].completing,
+	                                               Completed := #stateMachineConfig.enableModeTransitions[#tempIndex].completed,
+	                                               ModeTransitionCfg => #lpmlModeStateManagerConfig.ModeTransitionCfg[#tempIndex]);
+	    END_FOR;
+	    
+	    //Hold Command Configuration. Configuration from which states is allowed to send an _Hold_ command and change to _Holding_ state. 
+	    "LPMLV2022_ConfigureHoldCmdCfg"(Starting := #stateMachineConfig.enableHoldCommand.starting,
+	                                    Idle := #stateMachineConfig.enableHoldCommand.idle,
+	                                    Suspended := #stateMachineConfig.enableHoldCommand.suspended,
+	                                    Execute := #stateMachineConfig.enableHoldCommand.execute,
+	                                    Unholding := #stateMachineConfig.enableHoldCommand.unholding,
+	                                    Suspending := #stateMachineConfig.enableHoldCommand.suspending,
+	                                    Unsuspending := #stateMachineConfig.enableHoldCommand.unsuspending,
+	                                    Completing := #stateMachineConfig.enableHoldCommand.completing,
+	                                    Completed := #stateMachineConfig.enableHoldCommand.completed,
+	                                    holdCmdCfg => #lpmlModeStateManagerConfig.holdCmdCfg);
+	    
+	    //Complete Command Configuration. Configuration from which states is allowed to send a _Complete_ command and change to _Completing_ state. 
+	    "LPMLV2022_ConfigureCompleteCmdCfg"(Suspended := #stateMachineConfig.enableCompleteCommand.suspended,
+	                                        Execute := #stateMachineConfig.enableCompleteCommand.execute,
+	                                        Held := #stateMachineConfig.enableCompleteCommand.held,
+	                                        completeCmdCfg => #lpmlModeStateManagerConfig.completeCmdCfg);
+	END_REGION
+	
+END_FUNCTION
+

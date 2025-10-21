@@ -1,0 +1,1075 @@
+﻿TYPE "LBC_typeTMPulseDriveControlNodeCommands"
+TITLE = LBC_typeTMPulseDriveControlNodeCommands
+{ Published := 'FALSE' }
+VERSION : 0.1
+//Control Node Wapper commands
+   STRUCT
+      jogForward { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool;   // The motor move forward
+      jogBackward { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool;   // The motor move backward
+      moveVelocity { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool;   // Control the motor at given speed
+      stop { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool;   // Stop move the motor 
+      reset { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool;   // Reinitialiazing the block FB
+      simulation { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool;   // Enable simulation mode
+   END_STRUCT;
+
+END_TYPE
+
+TYPE "LBC_typeTMPulseDriveControlNodeMonitoring"
+TITLE = LBC_typeTMPulseDriveControlNodeMonitoring
+{ Published := 'FALSE' }
+VERSION : 0.1
+//Control Node Wapper monitoring values
+   STRUCT
+      valid { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool;   // Valid set of output values available at the FB
+      busy { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool;   // FB is not finished and new output values can be expected
+      error { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool;   // An error occurred during the execution of the FB
+      status { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Word;   // 16#0000-16#7FFF: Status of the FB  16#8000-16#FFFF: Error identification
+      setSpeedToLow { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool;   // Target speed below configured min value
+      driveReady { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool;   // TMPulse state is ok
+      driveReleased { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool;   // TM Pulse drive HW switch is relased
+      jogActive { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool;   // The moto is moving 
+      moveVelocityActive { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool;   // The motor is controled at given speed
+      stopActive { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool;   // The motor is stopped
+      currentSpeedAbs { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Real;   // Current speed [mm/s]
+      currentSpeedRel { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Real;   // Current speed [%]
+   END_STRUCT;
+
+END_TYPE
+
+TYPE "LBC_typeTMPulseDriveConfiguration"
+TITLE = LIS_typeTMPulseMotorConfiguration
+{ Published := 'FALSE' }
+VERSION : 0.1
+//Module related configuration parameters
+   STRUCT
+      referenceDesignator { S7_SetPoint := 'True'} : WString[25] := WSTRING#'TM Pulse Drive';   // Device name or device ID
+      channelConfiguration { S7_SetPoint := 'True'} : USInt;   // Modul Channel Configuration: 0 := Single channel, 1 := first channel, 2 := second channel
+      distancePerRotation { S7_SetPoint := 'True'} : Real;   // Distance per rotation [mm]
+      maximumRotationSpeed { S7_SetPoint := 'True'} : Real;   // Maximum rotation speed [1/s]
+      setSpeed { S7_SetPoint := 'True'} : Real;   // Speed: mm/s or %
+      toSlowWarning { S7_SetPoint := 'True'} : Real := 5.0;   // If the current speed is below this limit [%], a warning is issued
+      hwSwitchEnabled { S7_SetPoint := 'True'} : Bool := FALSE;   // HW enable Switch is configured
+      absoluteSpeed { S7_SetPoint := 'True'} : Bool;   // The speed is specified in mm/s (configuration required!), FALSE: The speed is specified in percent
+      mechanicsConfigured { S7_SetPoint := 'True'} : Bool;   // Mechanics parameter are configured
+      disableAlarms { S7_SetPoint := 'True'} : Bool;   // Disable the alarms of the block
+   END_STRUCT;
+
+END_TYPE
+
+TYPE "LBC_typeTMPulseDriveCommands"
+TITLE = LBC_typeTMPulseDriveCommands
+{ Published := 'FALSE' }
+VERSION : 0.1
+//Module related manual commands from HMI
+   STRUCT
+      refreshConfiguration : Bool;   // Copy global configuration parameters into module interface for external systems
+      editConfiguration : Bool;   // Edit mode for configuration parameters in control system is active - copying into module interface is stopped
+      saveConfiguration : Bool;   // Save configuration parameters from module interface into to global configuration parameters after change
+      reset : Bool;   // Reinitialiazing the block
+      jogForward : Bool;   // The motor move forward
+      jogBackward : Bool;   // The motor move backward
+      moveVelocity : Bool;   // Control the motor at given speed
+      stop : Bool;   // Stop move the motor 
+      simulation : Bool;   // Enable simulation mode
+   END_STRUCT;
+
+END_TYPE
+
+TYPE "LBC_typeTMPulseDriveProcessValues"
+TITLE = LIS_typeTMPulseMotorProcessValues
+{ Published := 'FALSE' }
+VERSION : 0.1
+//Module related monitoring information
+   STRUCT
+      enable { ExternalWritable := 'False'} : Bool;   // Enable functionality of FB
+      enabled { ExternalWritable := 'False'} : Bool;   // Functionality is enabled
+      enableManualCmds { ExternalWritable := 'False'} : Bool;   // Enabling manual commands via interface
+      referenceDesignator { ExternalWritable := 'False'} : WString[154];   // Reference Designator for the module incl. its parent
+      simulation { ExternalWritable := 'False'} : Bool;   // Simulation mode active
+      jogForward { ExternalWritable := 'False'} : Bool;   // Move an axis in jog mode (forward)
+      jogBackward { ExternalWritable := 'False'} : Bool;   // Move an axis in jog mode (backward)
+      moveVelocity { ExternalWritable := 'False'} : Bool;   // Control the motor at given speed
+      reset { ExternalWritable := 'False'} : Bool;   // Command reset the motor starter
+      stop { ExternalWritable := 'False'} : Bool;   // Stop drive
+      setSpeedToLow { ExternalWritable := 'False'} : Bool;   // An warning occured
+      driveReady { ExternalWritable := 'False'} : Bool;   // TMPulse State is ok
+      driveRelased { ExternalWritable := 'False'} : Bool;   // TM Pulse Drive HW Switch is relased
+      jogForwardActive { ExternalWritable := 'False'} : Bool;   // Jogging is active
+      jogBackwardActive { ExternalWritable := 'False'} : Bool;   // Jogging is active
+      moveVelocityActive { ExternalWritable := 'False'} : Bool;   // MoveVelocity is Active
+      stopActive { ExternalWritable := 'False'} : Bool;   // Stopping is active
+      currentSpeedAbs { ExternalWritable := 'False'} : Real;   // Current speed [mm/s]
+      currentSpeedRel { ExternalWritable := 'False'} : Real;   // Current speed [%]
+      interlock { ExternalWritable := 'False'} : Bool;   // True:Normal operation, False: Locking the operation mode
+      interlockWarning { ExternalWritable := 'False'} : Bool;   // Prohibeted command requested denied during interlock 
+      valid { ExternalWritable := 'False'} : Bool;   // Valid set of output values available at the FB
+      busy { ExternalWritable := 'False'} : Bool;   // FB is not finished and new output values can be expected
+      error { ExternalWritable := 'False'} : Bool;   // An error occurred during the execution of the FB
+      status { ExternalWritable := 'False'} : Word;   // 16#0000-16#7FFF: Status of the FB  16#8000-16#FFFF: Error identification
+   END_STRUCT;
+
+END_TYPE
+
+TYPE "LBC_typeTMPulseDriveControlNode"
+TITLE = LBC_typeTMPulseDriveControlNode
+{ Published := 'FALSE' }
+VERSION : 0.1
+//Module related control node wrapper
+   STRUCT
+      commands { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'; S7_SetPoint := 'False'} : "LBC_typeTMPulseDriveControlNodeCommands";   // Module related commands
+      monitoring { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'; S7_SetPoint := 'False'} : "LBC_typeTMPulseDriveControlNodeMonitoring";   // Module related monitoring information
+   END_STRUCT;
+
+END_TYPE
+
+TYPE "LBC_typeTMPulseDriveInterface"
+TITLE = LIS_typeTMPulseMotorInterface
+{ Published := 'FALSE' }
+VERSION : 0.1
+//Module interface for external systems
+   STRUCT
+      commands { S7_SetPoint := 'False'} : "LBC_typeTMPulseDriveCommands";
+      monitoring { ExternalWritable := 'False'; S7_SetPoint := 'False'} : "LBC_typeTMPulseDriveProcessValues";
+      configuration { S7_SetPoint := 'False'} : "LBC_typeTMPulseDriveConfiguration";
+   END_STRUCT;
+
+END_TYPE
+
+TYPE "LPD_typeTMPulseFeedbackCh"
+TITLE = LPD_typeTMPulseFeedbackCh
+{ Published := 'FALSE' }
+VERSION : 0.1
+//Control interface TM Pulse for a channel
+   STRUCT
+      errPwr { ExternalVisible := 'False'} : Bool;   // 24V DC present, but is not in the correct range
+      err24V { ExternalVisible := 'False'} : Bool;   // Short-circuit/overload, in the 24V DC sensor supply output
+      errLd { ExternalVisible := 'False'} : Bool;   // Error while loading a parameter value using single-update mode
+      errPulse { ExternalVisible := 'False'} : Bool;   // Pulse duration reduced to smaller than the minimum allowed value during operation
+      errDQA { ExternalVisible := 'False'} : Bool;   // Short-circuit/overload on the digital output DQn.A detected
+      errDQB { ExternalVisible := 'False'} : Bool;   // Short-circuit/overload on the digital output DQn.B or attempt to set both DQn.A and DQn.B high
+      errOutVal { ExternalVisible := 'False'} : Bool;   // The value in OUTPUT_VALUE is not valid
+      errSlotVal { ExternalVisible := 'False'} : Bool;   // The value in SLOT is not valid where MODE_SLOT = 1 (permanent update)
+      reserved0 { ExternalVisible := 'False'} : Bool;   // Reserved
+      reserved1 { ExternalVisible := 'False'} : Bool;   // Reserved
+      stsLdSlot { ExternalVisible := 'False'} : Bool;   // Toggle acknowledge bit for each action of the SLOT-mode
+      reserved2 { ExternalVisible := 'False'} : Bool;   // Reserved
+      stsReady { ExternalVisible := 'False'} : Bool;   // Module is parameterized correctly, running, and delivering valid data
+      stsSwEnable { ExternalVisible := 'False'} : Bool;   // Current state of the software enable
+      reserved3 { ExternalVisible := 'False'} : Bool;   // Reserved
+      reserved4 { ExternalVisible := 'False'} : Bool;   // Reserved
+      stsEnable { ExternalVisible := 'False'} : Bool;   // Output sequence is active
+      stsDQA { ExternalVisible := 'False'} : Bool;   // State of digital output DQn.A
+      stsDQB { ExternalVisible := 'False'} : Bool;   // State of digital output DQn.B
+      stsDI { ExternalVisible := 'False'} : Bool;   // DIn.0: State of digital input
+      stsDither { ExternalVisible := 'False'} : Bool;   // Dithering state
+      reserved5 { ExternalVisible := 'False'} : Bool;   // Reserved
+      reserved6 { ExternalVisible := 'False'} : Bool;   // Reserved
+      reserved7 { ExternalVisible := 'False'} : Bool;   // Reserved
+      seqCnt { ExternalVisible := 'False'} : Byte;   // Counts completed output sequences (Bit 0)
+      measuredCurrent { ExternalVisible := 'False'} : Int;   // S7 analog value (0 to 32,767)
+      qlmnLlm { ExternalVisible := 'False'} : Bool;   // The low limit of the manipulated value has been reached
+      qlmnHlm { ExternalVisible := 'False'} : Bool;   // The high limit of the manipulated value has been reached
+      reserved8 { ExternalVisible := 'False'} : Bool;   // Reserved
+      reserved9 { ExternalVisible := 'False'} : Bool;   // Reserved
+      reserved10 { ExternalVisible := 'False'} : Bool;   // Reserved
+      reserved11 { ExternalVisible := 'False'} : Bool;   // Reserved
+      reserved12 { ExternalVisible := 'False'} : Bool;   // Reserved
+      reserved13 { ExternalVisible := 'False'} : Bool;   // Reserved
+      reserved14 { ExternalVisible := 'False'} : Byte;   // Reserved
+   END_STRUCT;
+
+END_TYPE
+
+TYPE "LPD_typeTMPulseControlMotorCh"
+TITLE = LPD_typeTMPulseControlMotorCh
+{ Published := 'FALSE' }
+VERSION : 0.1
+//Control interface TM Pulse for a channel
+//Operating mode: DC motor
+//
+   STRUCT
+      outputValue { ExternalVisible := 'False'} : DInt;   // The output value depends on the mode setting
+      slot { ExternalVisible := 'False'} : UDInt;   // The parameter SLOT depends on the LD_SLOT value
+      defSlot { ExternalVisible := 'False'} : Byte;   // To specify meaning and update mode of SLOT
+      swEnable { ExternalVisible := 'False'} : Bool;   // Activate the output sequence
+      tmCtrlDQ { ExternalVisible := 'False'} : Bool;   // Outputs are controlled directly by programm (0) or by module (1)
+      reserved0 { ExternalVisible := 'False'} : Bool;   // Reserved
+      setDQA { ExternalVisible := 'False'} : Bool;   // Set the output A
+      setDQB { ExternalVisible := 'False'} : Bool;   // Set the output B
+      dither { ExternalVisible := 'False'} : Bool;   // Activates the dithering function
+      reserved1 { ExternalVisible := 'False'} : Bool;   // Reserved
+      reserved2 { ExternalVisible := 'False'} : Bool;   // Reserved
+      resError { ExternalVisible := 'False'} : Bool;   // Resets the error flags in the feedback interface
+      reserved3 { ExternalVisible := 'False'} : Bool;   // Reserved
+      reserved4 { ExternalVisible := 'False'} : Bool;   // Reserved
+      reserved5 { ExternalVisible := 'False'} : Bool;   // Reserved
+      reserved6 { ExternalVisible := 'False'} : Bool;   // Reserved
+      reserved7 { ExternalVisible := 'False'} : Bool;   // Reserved
+      reserved8 { ExternalVisible := 'False'} : Bool;   // Reserved
+      reserved9 { ExternalVisible := 'False'} : Bool;   // Reserved
+      reserved10 { ExternalVisible := 'False'} : Byte;   // Reserved
+   END_STRUCT;
+
+END_TYPE
+
+TYPE "LBC_typeDiagnostics"
+TITLE = LBC_typeDiagnostic
+{ Published := 'FALSE' }
+VERSION : 0.1
+//Module related diagnostic information
+   STRUCT
+      status { ExternalWritable := 'False'} : Word;   // 16#0000-16#7FFF: Status of the FB  16#8000-16#FFFF: Error identification
+      subfunctionStatus { ExternalWritable := 'False'} : Word;   // Status or return value of called FB's, FCs, system blocks or other status information
+      stateNumber { ExternalWritable := 'False'} : DInt;   // State in the state machine of the block where the error occurred
+   END_STRUCT;
+
+END_TYPE
+
+TYPE "LBC_typeTMPulseDriveCommandStates"
+TITLE = LBC_typeTMPulseDriveCommandStates
+{ Published := 'FALSE' }
+VERSION : 0.1
+//Current state of the edge detected inputs of the FB commands
+   STRUCT
+      reset { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool;   // Reinitializing the block
+      jogForward { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool;   // The motor move forward
+      jogBackward { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool;   // The motor move backward
+      moveVelocity { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool;   // Control the motor at given speed
+      stop { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool;   // Stops the motor 
+      simulation { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool;   // Enable simulation mode
+   END_STRUCT;
+
+END_TYPE
+
+FUNCTION_BLOCK "LBC_TMPulseDriveCn"
+TITLE = LBC_TMPulseDriveCn
+{ S7_Optimized_Access := 'TRUE' ; Published := 'FALSE' }
+AUTHOR : Siemens_Digital_Industry
+FAMILY : LBC
+NAME : LBC_TMPulseDriveCn
+//The function is used to stear a DC Motor by using the ET200SP TM Pulse module.
+   VAR_INPUT 
+      enable : Bool := FALSE;   // Enable functionality of FB
+      parentReferenceDesignator { S7_HiddenAssignment := 'Hide'} : WString[128];   // Name of the parent module for composing the module name
+      interlock : Bool := true;   // TRUE: Normal operation, FALSE: Locking the operation mode
+      enableManualCmds : Bool;   // Enabling manual commands via interface
+      hwID { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : HW_SUBMODULE;   // Hardware ID TMPulse module
+   END_VAR
+
+   VAR_IN_OUT 
+      configuration : "LBC_typeTMPulseDriveConfiguration";
+      moduleInterface : "LBC_typeTMPulseDriveInterface";
+      controlNode : "LBC_typeTMPulseDriveControlNode";
+   END_VAR
+
+   VAR 
+      statCurrentInputs { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'; S7_SetPoint := 'False'} : "LBC_typeTMPulseDriveCommandStates";   // Current state of the edge detected inputs of the FB commands
+      statPreviousInputs { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'; S7_SetPoint := 'False'} : "LBC_typeTMPulseDriveCommandStates";   // Previous state of the edge detected FB input commands  
+      statCurrentInterface { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'; S7_SetPoint := 'False'} : "LBC_typeTMPulseDriveCommandStates";   // Current state of the edge detected interface commands
+      statPreviousInterface { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'; S7_SetPoint := 'False'} : "LBC_typeTMPulseDriveCommandStates";   // Previous state of the edge detected interface commands  
+      statProcessImage { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Struct   // Process image of module
+         input { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'; S7_SetPoint := 'False'} : "LPD_typeTMPulseFeedbackCh";   // Module related indata information
+         output { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'; S7_SetPoint := 'False'} : "LPD_typeTMPulseControlMotorCh";   // Module related outdata information
+         outputIniti { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'; S7_SetPoint := 'False'} : "LPD_typeTMPulseControlMotorCh";   // Initialisation of outputs
+      END_STRUCT;
+      statProcessValues { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'; S7_SetPoint := 'False'} : "LBC_typeTMPulseDriveProcessValues";   // Module related monitoring information (HMI)
+      statAddress { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Struct   // Interne variable
+         piAddr { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : UDInt;   // Interne Variable
+         piCount { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : UInt;   // Interne Variable
+         pqAddr { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : UDInt;   // Interne Variable
+         pqCount { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : UInt;   // Interne Variable
+      END_STRUCT;
+      statPreviousValues { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Struct   // Edge memory bits
+         reset { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool := FALSE;   // Previous value of `reset` input
+         enable { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool := FALSE;   // Previous value of `enable` input
+         moveVelocity { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool := FALSE;   // Previous value of `moveVelocity` input
+         stop { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool;   // Previous value of `stop` input
+         jogForward { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool;   // Previous value of `jogForward` input
+         jogBackward { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool;   // Previous value of `jogBackward` input
+      END_STRUCT;
+      statDiagnostics { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'; S7_SetPoint := 'False'} : "LBC_typeDiagnostics" := (#STATUS_NO_CALL, (), ());
+      statEmptyDiagnostics { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'; S7_SetPoint := 'False'} : "LBC_typeDiagnostics";   // Empty diagnostic information
+      statDisableAlarms { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool := FALSE;   // Disable the alarms of the block
+      statValid { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool := FALSE;   // Static value for output 'valid'
+      statBusy { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool := FALSE;   // Static value for output 'busy'
+      statError { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool := FALSE;   // Static value for output 'error'
+      statFbState { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : DInt := #FB_STATE_NO_PROCESSING;   // State in the state machine of the FB
+      statFbStatePrevious { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : DInt := #FB_STATE_NO_PROCESSING;   // State in the state machine of the FB from the previous cycle
+      statFirstCall { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool := TRUE;   // First call flag for reference designator initiialization
+      statErrorUserCleared { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool := FALSE;   // Error occurred that can only be solved by user; rising edge at enable input necessary
+      statErrorAutoCleared { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool := FALSE;   // Error occurred that can be acknowledged by FB
+      statErrorState { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Word := #STATUS_NO_CALL;   // Status word to store the last error state
+      statDisablingCompleted { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool := FALSE;   // Disabling has been completed
+      statSetSpeed { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Real;   // internel calculatedSollSpeed
+      instGetIoPart {InstructionName := 'GETIO_PART'; LibVersion := '1.2'; ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'; S7_SetPoint := 'False'} : GETIO_PART;   // Reading process image
+      instSetIoPart {InstructionName := 'SETIO_PART'; LibVersion := '1.2'; ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'; S7_SetPoint := 'False'} : SETIO_PART;   // Writing process image
+      instWatchdog {InstructionName := 'IEC_TIMER'; LibVersion := '1.0'; ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'; S7_SetPoint := 'False'} : IEC_TIMER;   // Watchdog timer to monitor timeout where STS software enable has to appear / disappear with move velocity on / off
+   END_VAR
+
+   VAR_TEMP 
+      tempResult : Word;   // Temp result of called sub function
+   END_VAR
+
+   VAR CONSTANT 
+      LENGTH_PROCESS_IMAGE_INPUT : Int := 8;   // Length of input process image
+      LENGTH_PROCESS_IMAGE_OUTPUT : Int := 12;   // Length of output process image
+      TIME_OUT_SW_ENABLE : Time := T#500mS;   // Timeout where STS software enable has to appear / sdisappear whith move velocity on / off
+      NO_MECHANICS_PARAMETER : Real := 0.0;   // NO mechanics parameter configured --> Zero / 0
+      SPEED_STANDSTILL : Real := 0.0;   // Drive standstill
+      SPEED_STANDSTILL_TOLERANZ : Real := 0.01;   // Drive standstill speed tolerance as we can't proove reals on to ZERO / 0.0
+      SPEED_TO_SLOW_MINIMUM : Real := 1.0;   // TO slow minimum configurable value
+      SPEED_TO_SLOW_MAXIMUM : Real := 50.0;   // TO slow maximum configurable Value
+      SPEED_RELATIV_MAX : Real := 100.0;   // Relative speed maximum is 100%
+      ZERO : Int := 0;   // Zero / 0
+      MAX_ANALOG_PWM_RESOLUTION_VALUE : Int := 27648;   // The maximum analoge value resolution for PWM value to transfer to TM Pulse modul
+      CHANNEL_CONFIG_SINGLE : USInt := 0;   // Channel configuration value for single channel operation
+      CHANNEL_CONFIG_FIRST : USInt := 1;   // Channel configuration value for two channels operation - first channel activ
+      CHANNEL_CONFIG_SECOND : USInt := 2;   // Channel configuration value for two channels operation - second channel activ
+      FB_STATE_NO_PROCESSING : Int := 10;   // State: No processing
+      FB_STATE_ENABLING : Int := 20;   // State: FB enabling
+      FB_STATE_PROCESSING : Int := 50;   // State: FB processing
+      FB_STATE_DISABLING : Int := 90;   // State: Disabling the block
+      SUB_STATUS_NO_ERROR : Word := 16#0000;   // Status: No error occurred in subfunction call
+      STATUS_NO_CALL : Word := 16#7000;   // Status: No job being currently processed
+      STATUS_FIRST_CALL : Word := 16#7001;   // Status: First call after incoming new job (rising edge 'enable')
+      STATUS_SUBSEQUENT_CALL : Word := 16#7002;   // Status: Subsequent call during active processing without further details
+      STATUS_DRIVE_OFF : Word := 16#7003;   // Status: Drive is off
+      STATUS_DRIVE_MOVE_VELOCITY : Word := 16#7005;   // Status: Drive is in home position
+      STATUS_DRIVE_JOG_FORWARD : Word := 16#7006;   // Status: Drive jogforward
+      STATUS_DRIVE_JOG_BACKWARD : Word := 16#7007;   // Status: Drive jogbackward
+      STATUS_DRIVE_STOP : Word := 16#7008;   // Status: Drive stop
+      STATUS_INTERLOCK_ACTIVE : Word := 16#7100;   // Status: Interlock is active
+      ALARM_SPEED_LOW : Word := 16#7201;   // Alarm: The speed setpoint is too low
+      ERROR_WRONG_DISTANCE : Word := 16#8200;   // Error: The parameter for the distance has to be > 0.0
+      ERROR_WRONG_ROTATION : Word := 16#8201;   // Error: The parameter for the rotation has to be > 0.0
+      ERROR_WRONG_SLOW_LIMIT : Word := 16#8202;   // Error: The limit for slow speed has to be ≥ 0.0 and ≤ 50.0
+      ERROR_NO_MECHANICS : Word := 16#8203;   // Error: No mechanical parameters assigned, absolute speed not possible
+      ERROR_SPEED_HIGH : Word := 16#8204;   // Error: The speed is too high (> 100%)
+      ERROR_PWR : Word := 16#8400;   // Error: Supply voltage L+ is too low
+      ERROR_24V : Word := 16#8401;   // Error: Short-circuit or an overload at output 24VDC
+      ERROR_LOAD : Word := 16#8402;   // Error: Invalid values in SLOT or LD_SLOT
+      ERROR_DQA : Word := 16#8403;   // Error: Short-circuit or an overload at output DQn.A
+      ERROR_DQB : Word := 16#8404;   // Error: Short-circuit or an overload at output DQn.B
+      ERROR_SLOT_VAL : Word := 16#8405;   // Error: Invalid values in SLOT or LD_SLOT
+      ERROR_OUT_VAL : Word := 16#8406;   // Error: Invalid values in OUTPUT_VALUE
+      ERROR_NOT_READY : Word := 16#8407;   // Error: Drive TM Pulse not ready while switching on move velocity
+      ERROR_RELEASE_HW_IMPUT : Word := 16#8409;   // Error: No hardware release for the operation of the motor
+      ERROR_PULSE : Word := 16#8410;   // Error: Pulse error is 0
+      ERROR_FEEDBACK_SW_ENABLE_DONT_APPEAR : Word := 16#8411;   // Error: Feedback STS software enable do not appear while move velocity requested
+      ERROR_FEEDBACK_SW_ENABLE_DONT_DISAPPEAR : Word := 16#8412;   // Error: Feedback STS software enable do not disappear while sto (not  move velocity) requested
+      ERR_UNDEFINED_STATE : Word := 16#8600;   // Error: due to an undefined state in state machine
+      ERR_HWID : Word := 16#8601;   // Error: wrong HWID subfuctionstatus keep satus of read adress
+      ERR_CHANNEL_CONFIGURATION : Word := 16#8602;   // Error: wrong HWID subfuctionstatus keep satus of read adress
+      ERROR_GET_IO_PART : Word := 16#8603;   // Error: In GETIO_PART, statusCode see diagnostic subfunctionStatus (lower word error code).  SubFctStat: `16#B700` points towards a wrong channel configuration in hard. or software.
+      ERROR_SET_IO_PART : Word := 16#8604;   // Error: In SETIO_PART, statusCode see diagnostic subfunctionStatus (lower word error code)
+   END_VAR
+
+
+BEGIN
+	REGION BLOCK INFO HEADER
+	    //===============================================================================
+	    // Siemens / (c)Copyright 2020-2024
+	    //-------------------------------------------------------------------------------
+	    // Title:            LBC_TMPulseDriveCn
+	    // Comment/Function: The function is used to stear a DC Motor by using the ET200SP TM Pulse module.
+	    // Library/Family:   LBC - Library of Basic Control modules
+	    // Author:           Siemens Digital Industries
+	    // Tested with:      S7-PLCSIM Advanced 6.0
+	    // Engineering:      TIA Portal V19
+	    // Restrictions:     ENO mechanism is not used - forced to TRUE.
+	    // Requirements:     PLC (S7-1200 / S7-1500)
+	    //                   ET200SP TM Pulse module
+	    //-------------------------------------------------------------------------------
+	    // Change log table:
+	    // Version  | Date       | Expert in charge        | Changes applied
+	    //----------|------------|-------------------------|-----------------------------
+	    // 03.00.00 | 16.09.2024 | SIMATIC Systems Support | New block for replacing old Control Node Wrapper
+	    //==============================================================================
+	END_REGION BLOCK INFO HEADER
+	
+	REGION DESCRIPTION
+	    (/*
+	The TMPulseDrive function block is used to control the technology module in operating mode "PWM with DC motor".  
+	The module is in operating state as soon as the input `enable` is set and remaining `TRUE`.  
+	During runtime the feedbacks are monitored and if some wrong feedback appears in between, the module will generate an error message, turn off the output (`FALSE`) and go into error state.  
+	in case of ErrorUserCleared is "TRUE" Error occurred can only be solved/acknowledged by user; but if ErrorAutoCleared is `TRUE` Error occurred can be acknowledged by FB.
+	
+	---
+	
+	Readme
+	:    This block is using the library “LPD (Library of PLC data types)" contains PLC data types which describe the data structure of the //address spaces 
+	and the data records of peripheral / technology modules and PROFIdrive drives.  
+	For more information about the block operation, please refer to "ET 200SP Technology Module" manual at the Siemens Industry Online Support:
+	:    https://support.industry.siemens.com/cs/document/109768441/
+	
+	---
+	    */)
+	END_REGION DESCRIPTION
+	
+	REGION PROCESS INPUT SIGNALS
+	    // Creating the complete name during the first call of the FB
+	    IF #statFirstCall THEN
+	        // Merging parent- and self- reference designator if parent is present
+	        IF (#parentReferenceDesignator <> WString#'') THEN
+	            #statProcessValues.referenceDesignator := CONCAT(IN1 := #parentReferenceDesignator, IN2 := wstring#'.', IN3 := #configuration.referenceDesignator);
+	        ELSE
+	            #statProcessValues.referenceDesignator := #configuration.referenceDesignator;
+	        END_IF;
+	    END_IF;
+	    // Assign and initialize internal variables
+	    #statProcessValues.enable := #enable;
+	    #statProcessValues.stop := #controlNode.commands.stop;
+	    #statProcessValues.interlock := #interlock;
+	    #statProcessValues.enableManualCmds := #enableManualCmds;
+	    
+	    
+	    REGION Inputs with edge detection
+	        //Inputs from FB
+	        #statCurrentInputs.reset := #controlNode.commands.reset;
+	        #statCurrentInputs.jogBackward := #controlNode.commands.jogBackward;
+	        #statCurrentInputs.jogForward := #controlNode.commands.jogForward;
+	        #statCurrentInputs.moveVelocity := #controlNode.commands.moveVelocity;
+	        #statCurrentInputs.stop := #controlNode.commands.stop;
+	        #statCurrentInputs.simulation := #controlNode.commands.simulation;
+	        
+	        //Inputs from interface
+	        //Edge detected interface commands
+	        #statCurrentInterface.reset := #moduleInterface.commands.reset;
+	        #statCurrentInterface.jogBackward := #moduleInterface.commands.jogBackward;
+	        #statCurrentInterface.jogForward := #moduleInterface.commands.jogForward;
+	        #statCurrentInterface.moveVelocity := #moduleInterface.commands.moveVelocity;
+	        #statCurrentInterface.stop := #moduleInterface.commands.stop;
+	        #statCurrentInterface.simulation := #moduleInterface.commands.simulation;
+	        
+	        IF NOT #statProcessValues.enableManualCmds THEN
+	            //Reset manualCommands at interface after manual mode enabling gone
+	            #moduleInterface.commands.reset :=
+	            #moduleInterface.commands.jogBackward :=
+	            #moduleInterface.commands.jogForward :=
+	            #moduleInterface.commands.moveVelocity :=
+	            #moduleInterface.commands.stop :=
+	            #moduleInterface.commands.simulation := FALSE;
+	        END_IF;
+	    END_REGION Inputs with edge detection
+	    
+	    REGION Interlock independent command generation for the instance
+	        
+	        #statProcessValues.stop := (#statCurrentInputs.stop AND NOT #statPreviousInputs.stop) OR (#statCurrentInterface.stop AND NOT #statPreviousInterface.stop);
+	        #statProcessValues.reset := (#statCurrentInputs.reset AND NOT #statPreviousInputs.reset) OR (#statCurrentInterface.reset AND NOT #statPreviousInterface.reset);
+	        
+	    END_REGION Interlock independent command generation for the instance
+	    
+	    REGION Interlock dependent commands
+	        
+	        IF #statProcessValues.interlock THEN  //Not locked, normal operation
+	            #statProcessValues.interlockWarning := FALSE;
+	            //Interlock dependent inputs without edge detectin    
+	            //Interlock dependent interface commands without edge detection
+	            IF #statProcessValues.enableManualCmds THEN
+	                #statProcessValues.jogForward := #controlNode.commands.jogForward OR #moduleInterface.commands.jogForward;
+	                #statProcessValues.jogBackward := #controlNode.commands.jogBackward OR #moduleInterface.commands.jogBackward;
+	                #statProcessValues.simulation := #controlNode.commands.simulation OR #moduleInterface.commands.simulation;
+	            END_IF;
+	            
+	            //Interlock dependent inputs with edge detectin 
+	            #statProcessValues.moveVelocity := (#statCurrentInputs.moveVelocity AND NOT #statPreviousInputs.moveVelocity) OR (#statCurrentInterface.moveVelocity AND NOT #statPreviousInterface.moveVelocity);
+	            
+	        ELSE //Locked operation
+	            //If commands came in during interlock-> Interlock error
+	            
+	            //Commands without edge detection interlock errors
+	            IF NOT #statProcessValues.jogForward AND (#moduleInterface.commands.jogForward OR #controlNode.commands.jogForward) THEN
+	                #statProcessValues.interlockWarning := TRUE;
+	            END_IF;
+	            IF NOT #statProcessValues.jogBackward AND (#moduleInterface.commands.jogBackward OR #controlNode.commands.jogBackward) THEN
+	                #statProcessValues.interlockWarning := TRUE;
+	            END_IF;
+	            IF NOT #statProcessValues.simulation AND (#moduleInterface.commands.simulation OR #controlNode.commands.simulation) THEN
+	                #statProcessValues.interlockWarning := TRUE;
+	            END_IF;
+	            
+	            //Commands with edge detection interlock errors
+	            IF (#statCurrentInputs.moveVelocity AND NOT #statPreviousInputs.moveVelocity) OR (#statCurrentInterface.moveVelocity AND NOT #statPreviousInterface.moveVelocity) THEN
+	                #statProcessValues.interlockWarning := TRUE;
+	            END_IF;
+	            
+	        END_IF;
+	    END_REGION Interlock dependent commands
+	    
+	    // Copy configuration to static for usage in supervision
+	    #statDisableAlarms := #configuration.disableAlarms;
+	END_REGION PROCESS INPUT SIGNALS
+	
+	REGION RESET
+	    // Restarting FB
+	    IF (#controlNode.commands.reset OR #moduleInterface.commands.reset) AND NOT #statPreviousValues.reset THEN
+	        #statProcessValues.enable := FALSE;
+	        #statProcessValues.interlockWarning := FALSE;
+	    ELSIF #statPreviousValues.reset AND #moduleInterface.commands.reset THEN
+	        // If the reset came from an HMI deactivates the interface #reset command
+	        #moduleInterface.commands.reset := FALSE;
+	        #statProcessValues.interlockWarning := FALSE;
+	    ELSE
+	        //Normal operation
+	        ;
+	    END_IF;
+	    #statPreviousValues.reset := (#controlNode.commands.reset OR #moduleInterface.commands.reset);
+	END_REGION RESET
+	
+	REGION PARAMETER CHECK
+	    // Check parameter if block is enabled
+	    IF #statProcessValues.enable THEN
+	        //Error: The parameter for the distance has to be > 0.0
+	        IF #configuration.mechanicsConfigured AND NOT (#configuration.distancePerRotation > #NO_MECHANICS_PARAMETER) THEN
+	            #statErrorState := #statDiagnostics.status := #ERROR_WRONG_DISTANCE;
+	            #statDiagnostics.stateNumber := #statFbState;
+	            #statErrorAutoCleared := TRUE;
+	            
+	            //Error: The parameter for the rotation has to be > 0.0
+	        ELSIF #configuration.mechanicsConfigured AND NOT (#configuration.maximumRotationSpeed > #NO_MECHANICS_PARAMETER) THEN
+	            #statErrorState := #statDiagnostics.status := #ERROR_WRONG_ROTATION;
+	            #statDiagnostics.stateNumber := #statFbState;
+	            #statErrorAutoCleared := TRUE;
+	            
+	            //Error: The limit for slow speed has to be ≥ 0.0 and ≤ 100.0
+	        ELSIF #configuration.toSlowWarning < #SPEED_TO_SLOW_MINIMUM OR #configuration.toSlowWarning > #SPEED_TO_SLOW_MAXIMUM THEN
+	            #statErrorState := #statDiagnostics.status := #ERROR_WRONG_SLOW_LIMIT;
+	            #statDiagnostics.stateNumber := #statFbState;
+	            #statErrorAutoCleared := TRUE;
+	            
+	            //Error: No mechanical parameters assigned, absolute speed not possible
+	        ELSIF #configuration.absoluteSpeed AND NOT #configuration.mechanicsConfigured THEN
+	            #statErrorState := #statDiagnostics.status := #ERROR_NO_MECHANICS;
+	            #statDiagnostics.stateNumber := #statFbState;
+	            #statErrorAutoCleared := TRUE;
+	        END_IF;
+	    END_IF;
+	END_REGION PARAMETER CHECK
+	
+	REGION ENABLING/DISABLING
+	    IF #statProcessValues.enable AND #statDiagnostics.status = #STATUS_NO_CALL THEN
+	        // First call; initialize FB
+	        #statValid := TRUE;
+	        #statBusy := TRUE;
+	        #statError := FALSE;
+	        #statErrorUserCleared := FALSE;
+	        #statErrorAutoCleared := FALSE;
+	        #statDiagnostics.status := #STATUS_FIRST_CALL;
+	        #statDiagnostics.subfunctionStatus := #statErrorState := #SUB_STATUS_NO_ERROR;
+	        #statDiagnostics.stateNumber := #ZERO;
+	        #statDisablingCompleted := FALSE;
+	        
+	        // Merging parent- and self- reference designator if parent is present
+	        IF (#parentReferenceDesignator <> WString#'') THEN
+	            #statProcessValues.referenceDesignator := CONCAT(IN1 := #parentReferenceDesignator, IN2 := wstring#'.', IN3 := #configuration.referenceDesignator);
+	        ELSE
+	            #statProcessValues.referenceDesignator := #configuration.referenceDesignator;
+	        END_IF;
+	        // Initializes moduleInterface configuration with process configuration
+	        #moduleInterface.configuration := #configuration;
+	        // State machine - start functionality
+	        #statFbState := #FB_STATE_ENABLING;
+	        
+	    ELSIF NOT #statProcessValues.enable AND #statPreviousValues.enable THEN
+	        #statFbState := #FB_STATE_DISABLING;
+	        
+	        // Set status identifier of subsequent call  
+	    ELSIF #statDiagnostics.status = #STATUS_FIRST_CALL THEN
+	        #statDiagnostics.status := #STATUS_SUBSEQUENT_CALL;
+	    END_IF;
+	    // Edge detection 'enable' input
+	    #statPreviousValues.enable := #statProcessValues.enable;
+	END_REGION ENABLING/DISABLING
+	
+	REGION STATE MACHINE
+	    REPEAT
+	        #statFbStatePrevious := #statFbState;
+	        // State machine of FB
+	        CASE #statFbState OF
+	                // No processing active  
+	            #FB_STATE_NO_PROCESSING:
+	                REGION No Processing
+	                    ; // No processing active (Note: this state must always be present and left empty)
+	                END_REGION No Processing
+	                
+	                // Enabling active  
+	            #FB_STATE_ENABLING:
+	                REGION Enabling
+	                    // if Simulation not active activ
+	                    IF NOT #statProcessValues.simulation THEN
+	                        
+	                        #statProcessValues.simulation := FALSE;
+	                        // Read HwID address to check if address exist
+	                        // IS needed as well to set the offsets in GET & SET IO PART
+	                        #tempResult := INT_TO_WORD(
+	                                                   RD_ADDR(LADDR := #hwID,
+	                                                           PIADDR => #statAddress.piAddr,
+	                                                           PICount => #statAddress.piCount,
+	                                                           PQADDR => #statAddress.pqAddr,
+	                                                           PQCount => #statAddress.pqCount));
+	                    END_IF;
+	                    
+	                    IF #tempResult.%X15 THEN
+	                        // Error - Invalid HWID
+	                        #statErrorUserCleared := TRUE;
+	                        #statErrorState := #statDiagnostics.status := #ERR_HWID;
+	                        #statDiagnostics.subfunctionStatus := #tempResult;
+	                        #statDiagnostics.stateNumber := #statFbState;
+	                        
+	                    ELSIF (#configuration.channelConfiguration > #CHANNEL_CONFIG_SECOND) THEN
+	                        // Error - Invalid HWID
+	                        #statErrorUserCleared := TRUE;
+	                        #statErrorState := #statDiagnostics.status := #ERR_CHANNEL_CONFIGURATION;
+	                        #statDiagnostics.subfunctionStatus := USINT_TO_WORD(#configuration.channelConfiguration);
+	                        #statDiagnostics.stateNumber := #statFbState;
+	                        
+	                    ELSE
+	                        // Set edge memory to TRUE, so that a rising edge will be secured detected during enabling
+	                        #statPreviousValues.moveVelocity := TRUE;
+	                        #statPreviousValues.stop := TRUE;
+	                        #statPreviousValues.jogBackward := TRUE;
+	                        #statPreviousValues.jogForward := TRUE;
+	                        #statProcessValues.moveVelocityActive := FALSE;
+	                        #statProcessValues.stopActive := FALSE;
+	                        #statProcessValues.jogBackwardActive := false;
+	                        #statProcessValues.jogForwardActive := FALSE;
+	                        
+	                        // Set static values  for Get & Set Io Part
+	                        #instGetIoPart.ID := #hwID;
+	                        #instGetIoPart.LEN := #LENGTH_PROCESS_IMAGE_INPUT;
+	                        #instSetIoPart.ID := #hwID;
+	                        #instSetIoPart.LEN := #LENGTH_PROCESS_IMAGE_OUTPUT;
+	                        
+	                        // Set offsets for Get & Set Io Part
+	                        CASE #configuration.channelConfiguration OF
+	                            #CHANNEL_CONFIG_SINGLE,
+	                            #CHANNEL_CONFIG_FIRST:
+	                                // First channel - no offset needed, just start address
+	                                #instGetIoPart.OFFSET := UDINT_TO_INT(#statAddress.piAddr);
+	                                #instSetIoPart.OFFSET := UDINT_TO_INT(#statAddress.pqAddr);
+	                                
+	                            #CHANNEL_CONFIG_SECOND:
+	                                // Add offset for second channel to start address
+	                                #instGetIoPart.OFFSET := UDINT_TO_INT(#statAddress.piAddr) + #LENGTH_PROCESS_IMAGE_INPUT;
+	                                #instSetIoPart.OFFSET := UDINT_TO_INT(#statAddress.pqAddr) + #LENGTH_PROCESS_IMAGE_OUTPUT;
+	                        END_CASE;
+	                        // Init process image for outputs
+	                        #statProcessImage.output := #statProcessImage.outputIniti;
+	                        // Set proccessing state
+	                        #statFbState := #FB_STATE_PROCESSING;
+	                    END_IF;
+	                END_REGION
+	                
+	            #FB_STATE_PROCESSING:
+	                REGION Processing
+	                    REGION Read process image
+	                        // Read process image
+	                        IF #statProcessValues.simulation THEN
+	                            #statProcessImage.input.stsSwEnable := #statProcessImage.output.swEnable OR #statProcessValues.moveVelocityActive;
+	                            #statProcessImage.input.stsDI := #statProcessImage.output.swEnable AND #configuration.hwSwitchEnabled;
+	                            #statProcessImage.input.stsReady := TRUE;
+	                            
+	                        ELSE
+	                            #instGetIoPart(INPUTS := #statProcessImage.input);
+	                            
+	                            IF #instGetIoPart.ERROR THEN
+	                                #statErrorState := #statDiagnostics.status := #ERROR_GET_IO_PART;
+	                                #statDiagnostics.subfunctionStatus := #instGetIoPart.STATUS.%W0;
+	                                #statDiagnostics.stateNumber := #statFbState;
+	                                #statErrorAutoCleared := TRUE;
+	                            END_IF;
+	                        END_IF;
+	                    END_REGION Read process image
+	                    
+	                    REGION Convert speed
+	                        IF #configuration.absoluteSpeed AND #configuration.mechanicsConfigured THEN
+	                            #statSetSpeed := #configuration.setSpeed / #configuration.maximumRotationSpeed / #configuration.distancePerRotation * 100.0;
+	                        ELSE
+	                            #statSetSpeed := #configuration.setSpeed;
+	                        END_IF;
+	                    END_REGION Convert speed
+	                    
+	                    REGION Process error detection
+	                        // Monitoring Feedback has to occure in a configured Timeslot
+	                        #instWatchdog.TON(IN := FALSE
+	                                          OR (#statProcessValues.moveVelocityActive AND NOT #statProcessImage.input.stsSwEnable)
+	                                          OR (NOT #statProcessValues.moveVelocityActive AND #statProcessImage.input.stsSwEnable)
+	                                          ,
+	                                          PT := #TIME_OUT_SW_ENABLE);
+	                        
+	                        IF #statDiagnostics.status.%X15 THEN
+	                            ;
+	                            
+	                            // Error: Supply voltage L+ is too low
+	                        ELSIF #statProcessImage.input.errPwr THEN
+	                            #statErrorState := #statDiagnostics.status := #ERROR_PWR;
+	                            #statDiagnostics.subfunctionStatus := #SUB_STATUS_NO_ERROR;
+	                            #statDiagnostics.stateNumber := #statFbState;
+	                            #statErrorAutoCleared := TRUE;
+	                            
+	                            // Error: Short-circuit OR an overload at output 24VDC
+	                        ELSIF #statProcessImage.input.err24V THEN
+	                            #statErrorState := #statDiagnostics.status := #ERROR_24V;
+	                            #statDiagnostics.subfunctionStatus := #SUB_STATUS_NO_ERROR;
+	                            #statDiagnostics.stateNumber := #statFbState;
+	                            #statErrorAutoCleared := TRUE;
+	                            
+	                            // Error: Invalid values in SLOT OR LD_SLOT
+	                        ELSIF #statProcessImage.input.errLd THEN
+	                            #statErrorState := #statDiagnostics.status := #ERROR_LOAD;
+	                            #statDiagnostics.subfunctionStatus := #SUB_STATUS_NO_ERROR;
+	                            #statDiagnostics.stateNumber := #statFbState;
+	                            #statErrorAutoCleared := TRUE;
+	                            
+	                            // Error: Short-circuit OR an overload at output DQn.A
+	                        ELSIF #statProcessImage.input.errDQA THEN
+	                            #statErrorState := #statDiagnostics.status := #ERROR_DQA;
+	                            #statDiagnostics.subfunctionStatus := #SUB_STATUS_NO_ERROR;
+	                            #statDiagnostics.stateNumber := #statFbState;
+	                            #statErrorAutoCleared := TRUE;
+	                            
+	                            // Error: Short-circuit or an overload at output DQn.B
+	                        ELSIF #statProcessImage.input.errDQB THEN
+	                            #statErrorState := #statDiagnostics.status := #ERROR_DQB;
+	                            #statDiagnostics.subfunctionStatus := #SUB_STATUS_NO_ERROR;
+	                            #statDiagnostics.stateNumber := #statFbState;
+	                            #statErrorAutoCleared := TRUE;
+	                            
+	                            // Error: Invalid values in OUTPUT_VALUE
+	                        ELSIF #statProcessImage.input.errOutVal THEN
+	                            #statErrorState := #statDiagnostics.status := #ERROR_OUT_VAL;
+	                            #statDiagnostics.subfunctionStatus := #SUB_STATUS_NO_ERROR;
+	                            #statDiagnostics.stateNumber := #statFbState;
+	                            #statErrorAutoCleared := TRUE;
+	                            
+	                            // Error: Invalid values in SLOT or LD_SLOT
+	                        ELSIF #statProcessImage.input.errSlotVal THEN
+	                            #statErrorState := #statDiagnostics.status := #ERROR_SLOT_VAL;
+	                            #statDiagnostics.subfunctionStatus := #SUB_STATUS_NO_ERROR;
+	                            #statDiagnostics.stateNumber := #statFbState;
+	                            #statErrorAutoCleared := TRUE;
+	                            
+	                            // Error: The speed is too high (> 100%)
+	                        ELSIF ABS(#statSetSpeed) > #SPEED_RELATIV_MAX THEN
+	                            #statErrorState := #statDiagnostics.status := #ERROR_SPEED_HIGH;
+	                            #statDiagnostics.subfunctionStatus := #SUB_STATUS_NO_ERROR;
+	                            #statDiagnostics.stateNumber := #statFbState;
+	                            #statErrorAutoCleared := TRUE;
+	                            
+	                            // Error: No Software release for the operation of the motor
+	                        ELSIF #statProcessValues.moveVelocity AND NOT #statProcessImage.input.stsReady THEN // error no release
+	                            #statErrorState := #statDiagnostics.status := #ERROR_NOT_READY;
+	                            #statDiagnostics.subfunctionStatus := #SUB_STATUS_NO_ERROR;
+	                            #statDiagnostics.stateNumber := #statFbState;
+	                            #statErrorAutoCleared := TRUE;
+	                            
+	                            // Error: Feedback stsSwEnable do not appear / disappear in the configured time while switching on or off
+	                            // Call of timer at the beginning of the If statement section
+	                        ELSIF #instWatchdog.Q THEN
+	                            IF #statProcessValues.moveVelocityActive THEN
+	                                #statErrorState := #statDiagnostics.status := #ERROR_FEEDBACK_SW_ENABLE_DONT_APPEAR;
+	                            ELSE
+	                                #statErrorState := #statDiagnostics.status := #ERROR_FEEDBACK_SW_ENABLE_DONT_DISAPPEAR;
+	                            END_IF;
+	                            #statDiagnostics.subfunctionStatus := #SUB_STATUS_NO_ERROR;
+	                            #statDiagnostics.stateNumber := #statFbState;
+	                            #statErrorAutoCleared := TRUE;
+	                            
+	                            //Error: No Hardware release for the operation of the motor
+	                        ELSIF NOT #statProcessImage.input.stsDI AND #configuration.hwSwitchEnabled
+	                            AND (#statProcessValues.moveVelocity OR #statProcessValues.jogForward OR #statProcessValues.jogBackward)
+	                        THEN
+	                            #statErrorState := #statDiagnostics.status := #ERROR_RELEASE_HW_IMPUT;
+	                            #statDiagnostics.subfunctionStatus := #SUB_STATUS_NO_ERROR;
+	                            #statDiagnostics.stateNumber := #statFbState;
+	                            #statErrorAutoCleared := TRUE;
+	                        END_IF;
+	                    END_REGION Process error detection
+	                    
+	                    #statProcessValues.driveReady := #statProcessImage.input.stsReady;
+	                    #statProcessValues.driveRelased := (#statProcessImage.input.stsDI OR NOT #configuration.hwSwitchEnabled);
+	                    
+	                    // if no error,
+	                    IF NOT #statDiagnostics.status.%X15 THEN
+	                        // moveVelocityActive
+	                        IF #statProcessValues.moveVelocity AND NOT #statPreviousValues.moveVelocity THEN
+	                            #statProcessValues.moveVelocityActive := TRUE;
+	                            #statProcessValues.jogBackwardActive := false;
+	                            #statProcessValues.jogForwardActive := FALSE;
+	                            #statProcessValues.stopActive := FALSE;
+	                            
+	                            //jogBackward
+	                        ELSIF #statProcessValues.jogBackward AND NOT #statPreviousValues.jogBackward THEN
+	                            #statProcessValues.jogBackwardActive := TRUE;
+	                            #statProcessValues.moveVelocityActive := FALSE;
+	                            #statProcessValues.jogForwardActive := FALSE;
+	                            #statProcessValues.stopActive := FALSE;
+	                            
+	                            //jogForward
+	                        ELSIF #statProcessValues.jogForward AND NOT #statPreviousValues.jogForward THEN
+	                            #statProcessValues.jogForwardActive := TRUE;
+	                            #statProcessValues.moveVelocityActive := FALSE;
+	                            #statProcessValues.jogBackwardActive := false;
+	                            #statProcessValues.stopActive := FALSE;
+	                            
+	                            //stop
+	                        ELSIF #statProcessValues.stop AND NOT #statPreviousValues.stop THEN
+	                            #statProcessValues.stopActive := TRUE;
+	                            #statProcessValues.moveVelocityActive := FALSE;
+	                            #statProcessValues.jogBackwardActive := false;
+	                            #statProcessValues.jogForwardActive := FALSE;
+	                            
+	                        ELSIF #statProcessValues.stopActive AND NOT #statProcessImage.input.stsSwEnable THEN
+	                            #statProcessValues.stopActive := FALSE;
+	                        END_IF;
+	                        
+	                        #statPreviousValues.moveVelocity := #statProcessValues.moveVelocity;
+	                        #statPreviousValues.jogForward := #statProcessValues.jogForward;
+	                        #statPreviousValues.jogBackward := #statProcessValues.jogBackward;
+	                        #statPreviousValues.stop := #statProcessValues.stop;
+	                        
+	                        //TODO Stop and Jog
+	                        IF #statProcessValues.moveVelocityActive THEN
+	                            #statDiagnostics.status := #STATUS_DRIVE_MOVE_VELOCITY;
+	                        ELSIF #statProcessValues.jogForwardActive THEN
+	                            #statDiagnostics.status := #STATUS_DRIVE_JOG_FORWARD;
+	                        ELSIF #statProcessValues.jogBackwardActive THEN
+	                            #statDiagnostics.status := #STATUS_DRIVE_JOG_BACKWARD;
+	                        ELSIF #statProcessValues.stopActive THEN
+	                            #statDiagnostics.status := #STATUS_DRIVE_STOP;
+	                            
+	                            // Calculate duty cycle
+	                            #statProcessImage.output.outputValue := REAL_TO_DINT(#statSetSpeed * #MAX_ANALOG_PWM_RESOLUTION_VALUE / #SPEED_RELATIV_MAX);
+	                            #statProcessImage.output.swEnable := TRUE;
+	                            
+	                            // Validate speed
+	                            IF (ABS(#statSetSpeed) <= #SPEED_STANDSTILL_TOLERANZ) THEN
+	                                #statProcessImage.output.outputValue := #ZERO;
+	                                #statProcessImage.output.swEnable := FALSE;
+	                                
+	                            ELSIF ABS(#statSetSpeed) < #configuration.toSlowWarning THEN
+	                                #statDiagnostics.status := #ALARM_SPEED_LOW;
+	                                #statProcessImage.output.outputValue := #ZERO;
+	                                #statProcessImage.output.swEnable := FALSE;
+	                            END_IF;
+	                            
+	                        ELSE
+	                            #statProcessImage.output.outputValue := #ZERO;
+	                            #statDiagnostics.status := #STATUS_DRIVE_OFF;
+	                            #statProcessImage.output.swEnable := FALSE;
+	                        END_IF;
+	                        
+	                    ELSE //in case of Error
+	                        #statProcessValues.moveVelocityActive := FALSE;
+	                        #statProcessValues.stopActive := FALSE;
+	                        #statProcessValues.jogBackwardActive := false;
+	                        #statProcessValues.jogForwardActive := FALSE;
+	                        // Initialisation of outputs
+	                        #statProcessImage.output := #statProcessImage.outputIniti;
+	                        // Resets the error flags in the feedback interface
+	                        #statProcessImage.output.resError := (#controlNode.commands.reset OR #moduleInterface.commands.reset);
+	                    END_IF;
+	                    
+	                    #statProcessValues.setSpeedToLow := #statDiagnostics.status = #ALARM_SPEED_LOW;
+	                    //TODO Stopping and Joging 
+	                    IF #statProcessValues.moveVelocityActive AND #statProcessImage.input.stsSwEnable AND (#statProcessImage.input.stsDI OR NOT #configuration.hwSwitchEnabled) THEN
+	                        IF #configuration.mechanicsConfigured THEN//TODO TO BE TESTED
+	                            #statProcessValues.currentSpeedAbs := #configuration.setSpeed * #configuration.distancePerRotation / #configuration.maximumRotationSpeed / #SPEED_RELATIV_MAX;
+	                        ELSE
+	                            #statProcessValues.currentSpeedAbs := #SPEED_STANDSTILL;
+	                        END_IF;
+	                        #statProcessValues.currentSpeedRel := #statSetSpeed;
+	                        
+	                    ELSE
+	                        #statProcessValues.currentSpeedAbs := #SPEED_STANDSTILL;
+	                        #statProcessValues.currentSpeedRel := #SPEED_STANDSTILL;
+	                    END_IF;
+	                    
+	                    REGION Write process image
+	                        IF #statProcessValues.simulation THEN
+	                            ;
+	                        ELSE
+	                            #instSetIoPart(OUTPUTS := #statProcessImage.output);
+	                            
+	                            IF #statDiagnostics.status.%X15 THEN
+	                                ;
+	                            ELSIF #instSetIoPart.ERROR THEN
+	                                #statErrorState := #statDiagnostics.status := #ERROR_SET_IO_PART;
+	                                #statDiagnostics.subfunctionStatus := #instSetIoPart.STATUS.%W0;
+	                                #statDiagnostics.stateNumber := #statFbState;
+	                                #statErrorAutoCleared := TRUE;
+	                            END_IF;
+	                        END_IF;
+	                    END_REGION Write process image
+	                END_REGION Processing
+	                
+	            #FB_STATE_DISABLING: // Disabling active
+	                REGION Disabling
+	                    // Switch off control outputs
+	                    #statProcessImage.output := #statProcessImage.outputIniti;
+	                    IF #statProcessValues.simulation THEN
+	                        #statProcessImage.input.stsSwEnable :=
+	                        #statProcessImage.input.stsDI :=
+	                        #statProcessImage.input.stsReady := FALSE;
+	                    ELSE
+	                        // Read & Write consistent data of a DP standard slave
+	                        #instGetIoPart(ID := #hwID,
+	                                       LEN := 2,
+	                                       INPUTS := #statProcessImage.input);
+	                        #instSetIoPart(ID := #hwID,
+	                                       LEN := 2,
+	                                       OUTPUTS := #statProcessImage.output);
+	                    END_IF;
+	                    
+	                    IF NOT #statProcessImage.input.stsSwEnable THEN
+	                        #statDisablingCompleted := TRUE;
+	                        #statProcessValues.currentSpeedAbs := #SPEED_STANDSTILL;
+	                        #statProcessValues.currentSpeedRel := #SPEED_STANDSTILL;
+	                        #statProcessValues.setSpeedToLow := FALSE;
+	                        #statProcessValues.moveVelocityActive := FALSE;
+	                        #statProcessValues.jogForwardActive := FALSE;
+	                        #statProcessValues.jogBackwardActive := FALSE;
+	                    END_IF;
+	                END_REGION Disabling
+	                
+	            ELSE
+	                // Undefined state in state machine reached
+	                REGION Undefined state
+	                    #statDiagnostics.status := #ERR_UNDEFINED_STATE;
+	                    #statDiagnostics.stateNumber := #statFbState;
+	                    #statErrorUserCleared := TRUE;
+	                END_REGION Undefined state        
+	        END_CASE;
+	        // Leave state machine if state has not changed or error is present
+	        // Stay in state machine if state has changed and no error is present
+	    UNTIL (#statFbStatePrevious = #statFbState OR #statDiagnostics.status.%X15)
+	    END_REPEAT;
+	END_REGION STATE MACHINE
+	
+	REGION CONFIGURATION HANDLING
+	    // Refresh module interface configuration with process configuration
+	    IF #moduleInterface.commands.refreshConfiguration AND NOT #moduleInterface.commands.editConfiguration THEN
+	        #moduleInterface.configuration := #configuration;
+	    END_IF;
+	    #moduleInterface.commands.refreshConfiguration := FALSE;
+	    
+	    // Save module interface configuration to process configuration
+	    IF #moduleInterface.commands.saveConfiguration AND #moduleInterface.commands.editConfiguration THEN
+	        #configuration := #moduleInterface.configuration;
+	        // Merging parent- and self- reference designator if parent is present
+	        IF (#parentReferenceDesignator <> WString#'') THEN
+	            #statProcessValues.referenceDesignator := CONCAT(IN1 := #parentReferenceDesignator, IN2 := wstring#'.', IN3 := #configuration.referenceDesignator);
+	        ELSE
+	            #statProcessValues.referenceDesignator := #configuration.referenceDesignator;
+	        END_IF;
+	        //Initialize diagnostics
+	        #statDiagnostics := #statEmptyDiagnostics;
+	        #statDiagnostics.status := #STATUS_NO_CALL;
+	        #statErrorState := #SUB_STATUS_NO_ERROR;
+	        #moduleInterface.commands.saveConfiguration := FALSE;
+	    END_IF;
+	END_REGION CONFIGURATION HANDLING
+	
+	REGION Setting previous reset value for edge detection
+	    //Inputs from FB
+	    #statPreviousInputs.reset := #controlNode.commands.reset;
+	    #statPreviousInputs.jogBackward := #controlNode.commands.jogBackward;
+	    #statPreviousInputs.jogForward := #controlNode.commands.jogForward;
+	    #statPreviousInputs.moveVelocity := #controlNode.commands.moveVelocity;
+	    #statPreviousInputs.stop := #controlNode.commands.stop;
+	    #statPreviousInputs.simulation := #controlNode.commands.simulation;
+	    
+	    //Inputs from interface
+	    #statPreviousInterface.reset := #moduleInterface.commands.reset;
+	    #statPreviousInterface.jogBackward := #moduleInterface.commands.jogBackward;
+	    #statPreviousInterface.jogForward := #moduleInterface.commands.jogForward;
+	    #statPreviousInterface.moveVelocity := #moduleInterface.commands.moveVelocity;
+	    #statPreviousInterface.stop := #moduleInterface.commands.stop;
+	    #statPreviousInterface.simulation := #moduleInterface.commands.simulation;
+	END_REGION Setting previous reset value for edge detection
+	
+	REGION PROCESS OUTPUT SIGNALS
+	    // Write outputs
+	    IF #statDisablingCompleted THEN
+	        REGION Disabling
+	            // Reset outputs if disabling completed
+	            #statValid := FALSE;
+	            #statBusy := FALSE;
+	            #statError := FALSE;
+	            #statErrorUserCleared := FALSE;
+	            #statErrorAutoCleared := FALSE;
+	            #statDiagnostics.status := #STATUS_NO_CALL;
+	            // Execution finished --> set state no processing
+	            #statFbState := #FB_STATE_NO_PROCESSING;
+	        END_REGION Disabling
+	        
+	    ELSIF #statErrorUserCleared AND NOT #statError THEN
+	        REGION Error user cleared
+	            // Error can only be cleared by user; rising edge at enable input is needed to continue 
+	            #statValid := FALSE;
+	            #statBusy := FALSE;
+	            #statError := TRUE;
+	            // Execution aborted --> set state no processing
+	            #statFbState := #FB_STATE_NO_PROCESSING;
+	        END_REGION Error user cleared
+	        
+	    ELSIF #statErrorAutoCleared AND NOT #statError THEN
+	        REGION Error auto cleared
+	            // Error can be reset by FB automatically
+	            #statValid := FALSE;
+	            #statBusy := TRUE;
+	            #statError := TRUE;
+	        END_REGION Error auto cleared
+	        
+	        // If auto/User cleared error is acknowledged
+	    ELSIF NOT #statErrorAutoCleared AND NOT #statErrorUserCleared AND #statError THEN
+	        REGION After user/auto cleared
+	            // If auto cleared error is acknowledged
+	            #statValid := TRUE;
+	            #statBusy := TRUE;
+	            #statError := FALSE;
+	        END_REGION After user/auto cleared    
+	    END_IF;
+	    
+	    REGION Write Process data to module interface
+	        #statProcessValues.enable := #enable;
+	        #statProcessValues.enabled := #statBusy;
+	        #statProcessValues.valid := #statValid;
+	        #statProcessValues.busy := #statBusy;
+	        #statProcessValues.error := #statDiagnostics.status.%X15;
+	        
+	        // Staus setting during interlock
+	        IF (NOT #statProcessValues.interlock AND NOT #statProcessValues.error AND #statProcessValues.enable) THEN
+	            #statProcessValues.status := #STATUS_INTERLOCK_ACTIVE; //Interlock
+	        ELSE
+	            #statProcessValues.status := #statDiagnostics.status;
+	        END_IF;
+	        
+	        // Write process data to module interface
+	        #moduleInterface.monitoring := #statProcessValues;
+	        
+	    END_REGION
+	    
+	    REGION Write work data to interface and outputs
+	        // Function status
+	        #controlNode.monitoring.currentSpeedAbs := #statProcessValues.currentSpeedAbs;
+	        #controlNode.monitoring.currentSpeedRel := #statProcessValues.currentSpeedRel;
+	        #controlNode.monitoring.setSpeedToLow := #statProcessValues.setSpeedToLow;
+	        #controlNode.monitoring.driveReady := #statProcessValues.driveReady;
+	        #controlNode.monitoring.driveReleased := #statProcessValues.driveRelased;
+	        #controlNode.monitoring.moveVelocityActive := #statProcessValues.moveVelocityActive;
+	        #controlNode.monitoring.stopActive := #statProcessValues.stopActive;
+	        #controlNode.monitoring.jogActive := #statProcessValues.jogBackwardActive OR #statProcessValues.jogForwardActive;
+	        
+	        // Write status outputs
+	        #controlNode.monitoring.valid := #statProcessValues.valid;
+	        #controlNode.monitoring.busy := #statProcessValues.busy;
+	        #controlNode.monitoring.error := #statProcessValues.error;
+	        #controlNode.monitoring.status := #statProcessValues.status;
+	        // ENO mechanism disabled, ENO - forced to TRUE
+	        ENO := TRUE;
+	    END_REGION Write static values to outputs
+	END_REGION PROCESS OUTPUT SIGNALS
+	
+END_FUNCTION_BLOCK
+

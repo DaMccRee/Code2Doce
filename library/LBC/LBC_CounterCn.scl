@@ -1,0 +1,437 @@
+﻿TYPE "LBC_typeCounterConfiguration"
+TITLE = LBC_typeCounterConfiguration
+{ Published := 'FALSE' }
+VERSION : 0.1
+//Module related configuration parameters 
+   STRUCT
+      referenceDesignator { S7_SetPoint := 'True'} : WString[25] := WSTRING#'Counter';   // Device name or device ID
+      countUpDown { S7_SetPoint := 'True'} : Bool := FALSE;   // Counter is counting Up or Down / direction, FALSE : Count Up
+      presetvalue : UInt;   // Start counter value for process
+      countingStep { S7_SetPoint := 'True'} : UInt := 1;   // Counter step distance
+      counterValueMax { S7_SetPoint := 'True'} : UInt := 65535;   // Maximum limit of the counter value
+      counterValueMin { S7_SetPoint := 'True'} : UInt := 0;   // Minimum limit of the counter value
+      restartAtOverflow { S7_SetPoint := 'True'} : Bool := FALSE;   // Restart enable when counter is reached the limit value
+      disableAlarms { S7_SetPoint := 'True'} : Bool;   // Disable the alarms of the block
+   END_STRUCT;
+
+END_TYPE
+
+TYPE "LBC_typeInterfaceCommands"
+TITLE = LBC_typeInterfaceCommands
+{ Published := 'FALSE' }
+VERSION : 0.1
+//Module related commands from external systems
+   STRUCT
+      refreshConfiguration : Bool;   // Copy global configuration parameters into module interface for external systems
+      editConfiguration : Bool;   // Edit mode for configuration parameters in control system is active - copying into module interface is stopped
+      saveConfiguration : Bool;   // Save configuration parameters from module interface into to global configuration parameters after change
+      reset : Bool;   // Reinitialiazing the block
+   END_STRUCT;
+
+END_TYPE
+
+TYPE "LBC_typeCounterProcessValues"
+TITLE = LBC_typeCounterProcessValues
+{ Published := 'FALSE' }
+VERSION : 0.1
+//Module related monitoring information
+   STRUCT
+      enable { ExternalWritable := 'False'} : Bool;   // Enable functionality of FB
+      referenceDesignator { ExternalWritable := 'False'} : WString[154];   // Reference Designator for the module incl. its parent
+      overflow { ExternalWritable := 'False'} : Bool;   // Maximum/Minimum configured value reached.  Value is limited to the maximum/minimum configured value.
+      processValue { ExternalWritable := 'False'} : UInt;   // Processed counter value
+      error { ExternalWritable := 'False'} : Bool;   // An error occurred while processing the FB
+      status { ExternalWritable := 'False'} : Word;   // 16#0000-16#7FFF: Status of the FB  16#8000-16#FFFF: Error identification
+   END_STRUCT;
+
+END_TYPE
+
+TYPE "LBC_typeCounterControlNodeCommands"
+TITLE = LBC_typeCounterControlNodeCommands
+{ Published := 'FALSE' }
+VERSION : 0.1
+//Control Node Wapper commands
+   STRUCT
+      reset { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool;   // Reinitialiazing the block
+   END_STRUCT;
+
+END_TYPE
+
+TYPE "LBC_typeCounterControlNodeMonitoring"
+TITLE = LBC_typeCounterControlNodeMonitoring
+{ Published := 'FALSE' }
+VERSION : 0.1
+//Control Node Wapper monitoring values
+   STRUCT
+      valid { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool;   // Valid set of output values available at the FB
+      busy { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool;   // Working and new output values can be expected
+      overflow { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool;   // Oveflow in the counter
+      error { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool;   // An error occurred during the execution of the FB
+      status { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Word;   // 16#0000-16#7FFF: Status of the FB  16#8000-16#FFFF: Error identification (see following Table)
+      processValue { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : UInt;   // Processed counter value
+   END_STRUCT;
+
+END_TYPE
+
+TYPE "LBC_typeCounterInterface"
+TITLE = LBC_typeCounterInterface
+{ Published := 'FALSE' }
+VERSION : 0.1
+//Module interface for external systems
+   STRUCT
+      commands { S7_SetPoint := 'False'} : "LBC_typeInterfaceCommands";   // Module related commands from external systems
+      monitoring { ExternalWritable := 'False'; S7_SetPoint := 'False'} : "LBC_typeCounterProcessValues";   // Module related configuration parameters
+      configuration { S7_SetPoint := 'False'} : "LBC_typeCounterConfiguration";   // Module interface for external systems
+   END_STRUCT;
+
+END_TYPE
+
+TYPE "LBC_typeDiagnostics"
+TITLE = LBC_typeDiagnostic
+{ Published := 'FALSE' }
+VERSION : 0.1
+//Module related diagnostic information
+   STRUCT
+      status { ExternalWritable := 'False'} : Word;   // 16#0000-16#7FFF: Status of the FB  16#8000-16#FFFF: Error identification
+      subfunctionStatus { ExternalWritable := 'False'} : Word;   // Status or return value of called FB's, FCs, system blocks or other status information
+      stateNumber { ExternalWritable := 'False'} : DInt;   // State in the state machine of the block where the error occurred
+   END_STRUCT;
+
+END_TYPE
+
+TYPE "LBC_typeCounterControlNode"
+TITLE = LBC_typeCounterControlNode
+{ Published := 'FALSE' }
+VERSION : 0.1
+//Module related control node wrapper
+   STRUCT
+      commands { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'; S7_SetPoint := 'False'} : "LBC_typeCounterControlNodeCommands";   // Module related commands
+      monitoring { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'; S7_SetPoint := 'False'} : "LBC_typeCounterControlNodeMonitoring";   // Module related monitoring information
+   END_STRUCT;
+
+END_TYPE
+
+FUNCTION_BLOCK "LBC_CounterCn"
+TITLE = LBC_CounterCn
+{ S7_Optimized_Access := 'TRUE' ; Published := 'FALSE' }
+AUTHOR : Siemens_Digital_Industry
+FAMILY : LBC
+NAME : LBC_CounterCn
+//The function is used for counting up or down based on the rising edge of "processInput".The start value, the counting step and the counting interval can be configured.
+   VAR_INPUT 
+      enable : Bool;   // Enable functionality of FB
+      parentReferenceDesignator { S7_HiddenAssignment := 'Hide'} : WString[128];   // Name of the parent module for composing the module name
+      processInput : Bool;   // Input value 
+   END_VAR
+
+   VAR_IN_OUT 
+      configuration : "LBC_typeCounterConfiguration";   // Module related configuration parameters
+      moduleInterface : "LBC_typeCounterInterface";   // Module interface for external systems
+      controlNode : "LBC_typeCounterControlNode";
+   END_VAR
+
+   VAR 
+      statProcessValues { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'; S7_SetPoint := 'False'} : "LBC_typeCounterProcessValues";   // Module related monitoring information
+      statDiagnostics { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'; S7_SetPoint := 'False'} : "LBC_typeDiagnostics" := (#STATUS_NO_CALL, (), ());   // Module related diagnostic information
+      statEmptyDiagnostics { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'; S7_SetPoint := 'False'} : "LBC_typeDiagnostics";   // Empty diagnostic information
+      statLimitationMessage { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : String[40];   // String to collect information for alarm message of value limitation
+      statLimitMessage { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : String[40];   // String to collect information for alarm message of limits
+      statErrorState { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Word := #STATUS_NO_CALL;   // Status word to store the last error state
+      statFirstCall { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool := true;   // First call flag for reference designator initiialization
+      statDisableAlarms { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool;   // Disable the alarms of the block
+      statResetPrevious { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool;   // Previous value of reset
+      statEnablePrevious { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool;   // Previous value of 'enable' input
+      statCmdProcessInputPrevious { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool;   // Previous value for the command to home position
+   END_VAR
+
+   VAR_TEMP 
+      tempCmdProcessInputRisingEdge : Bool;   // Temp memory tag for edge detection
+   END_VAR
+
+   VAR CONSTANT 
+      VAL_STRG_DISPLAY_ALL_CHARS : USInt := 0;   // 'VAL_STRG': Display all the necessary characters are written from the character position
+      VAL_STRG_PRECISON : USInt := 2;   // 'VAL_STRG': Number of decimal places
+      VAL_STRG_FORMAT_DECIMAL_FRACTION : Word := 16#0000;   // 'VAL_STRG': Format is decimal fraction
+      VAL_STRG_POSITION_START : UInt := 1;   // 'VAL_STRG': Character starting at which the result is written.
+      STATUS_NO_ERROR_OCCURRED : Word := 16#0000;   // Status: No error occurred during execution
+      STATUS_NO_CALL : Word := 16#7000;   // Status: Function block is not enabled
+      STATUS_ENABLED : Word := 16#7002;   // Status: Function block is enabled
+      STATUS_PRESET_VALUE : Word := 16#7003;   // Status: Function block preset value setted
+      STATUS_COUNTING : Word := 16#7004;   // Status: Function block is working: counting
+      STATUS_MAX_VALUE_REACHED : Word := 16#7005;   // Status: Maximum configured process value reached.  Value is limited to the maximum configured value.
+      STATUS_MIN_VALUE_REACHED : Word := 16#7006;   // Status: Minimum configured process value reached.  Value is limited to the minimum configured value.
+      ERR_RANGE : Word := 16#8000;   // Error: Start of error range
+      ERR_CONFIGURATION_RANGE_UP_PRESET_MAX : Word := 16#8201;   // Error: Configuration, range of parameters. Counting UP and Preset value higher than Max value
+      ERR_CONFIGURATION_RANGE_DOWN_PRESET_MIN : Word := 16#8202;   // Error: Configuration, range of parameters. Counting Down and Preset value lower than Min value
+      ERR_CONFIGURATION_RANGE_PRESET_COUNTINGSTEP : Word := 16#8203;   // Error: Configuration, range of parameters. Counting step higher than Preset value 
+   END_VAR
+
+
+BEGIN
+	REGION BLOCK INFO HEADER
+	    //===============================================================================
+	    // Siemens / (c)Copyright 2020-2024
+	    //-------------------------------------------------------------------------------
+	    // Title:            LBC_CounterCn
+	    // Comment/Function: The function is used for counting up or down based on the rising edge of `processInput`.
+	    //                   The start value, the counting step and the counting interval can be configured.
+	    //                    
+	    // Library/Family:   LBC - Library of Basic Control modules
+	    // Author:           Siemens Digital Industries
+	    // Tested with:      S7-PLCSIM Advanced 6.0
+	    // Engineering:      TIA Portal V19
+	    // Restrictions:     ENO mechanism is not used - forced to true.
+	    // Requirements:     PLC (S7-1200 / S7-1500)
+	    //-------------------------------------------------------------------------------
+	    // Change log table:
+	    // Version  | Date       | Expert in charge        | Changes applied
+	    //----------|------------|-------------------------|-----------------------------
+	    // 03.00.00 | 16.09.2024 | SIMATIC Systems Support | New block for replacing old Control Node Wrapper
+	    //===============================================================================
+	END_REGION
+	
+	REGION DESCRIPTION
+	(/*
+	The processing of the function is started by providing `TRUE` signal to the `enable` input, from then on, the `processInput` bit is monitored.  
+	The block is counting every time when there is a rising edge on the `processInput`. The counting starts from the `presetValue` under configuration, also counting step, counting direction, limits and behaviour when reaching the max value can be modified there.
+	On the block output interface there are a status word, an error flag, the actual counting value called `processValue`, and an overflow bit which is true, when the limit value (minimum/maximum) is reached and the configuration `restartAtOverflow` parameter is `FALSE`.
+	Counting direction: when `countUpDown` parameter is TRUE, then the block is counting down, when it is FALSE (default), then it's counting up.
+	There are two functionalities at overflow: 1) Restart the counting from the preconfigured value. (restartAtOverflow := TRUE) 2) Get warning message at counting limits (restartAtOverflow := FALSE), when this happens the overflow bit only resets through the HMI Interface
+	reset button, this is done so the operator can realise there has been an overflow and acknowlegde it. After that, the counting direction of `countUpDown` parameter must be changed in order for the counting process to continue.
+	 */)
+	END_REGION DESCRIPTION
+	
+	REGION PROCESS INPUT SIGNALS
+	    // Creating the complete name during the first call of the FB
+	    IF #statFirstCall THEN
+	        // Merging parent- and self- reference designator if parent is present
+	        IF (#parentReferenceDesignator <> WString#'') THEN
+	            #statProcessValues.referenceDesignator := CONCAT(IN1 := #parentReferenceDesignator, IN2 := wstring#'.', IN3 := #configuration.referenceDesignator);
+	        ELSE
+	            #statProcessValues.referenceDesignator := #configuration.referenceDesignator;
+	        END_IF;
+	        #statFirstCall := FALSE;
+	    END_IF;
+	    
+	    // Assign and initialize internal variables
+	    #statProcessValues.enable := #enable;
+	    
+	    // Copy configuration to static for usage in supervision
+	    #statDisableAlarms := #configuration.disableAlarms;
+	    
+	    // Positive edges
+	    #tempCmdProcessInputRisingEdge := #processInput AND NOT #statCmdProcessInputPrevious;
+	    
+	    // Save old values
+	    #statCmdProcessInputPrevious := #processInput;
+	    
+	END_REGION PROCESS INPUT SIGNALS
+	
+	REGION RESET
+	    // Restarting FB
+	    IF (#controlNode.commands.reset OR #moduleInterface.commands.reset) AND NOT #statResetPrevious THEN
+	        #statProcessValues.enable := FALSE;
+	    ELSIF #moduleInterface.commands.reset AND #statResetPrevious THEN
+	        // If the reset came from an HMI deactivates the interface #reset command
+	        #statProcessValues.processValue := #configuration.presetvalue;
+	        #moduleInterface.commands.reset := FALSE;
+	        
+	        // Reset overflow bit
+	        #statProcessValues.overflow := FALSE;
+	        // Static
+	        #statErrorState := #STATUS_NO_ERROR_OCCURRED;
+	        #statDiagnostics.status := #STATUS_PRESET_VALUE;
+	    ELSE
+	        // Normal operation
+	        ;
+	    END_IF;
+	    // setting previous reset valu for edge detection
+	    #statResetPrevious := (#controlNode.commands.reset OR #moduleInterface.commands.reset);
+	END_REGION RESET
+	
+	
+	REGION PARAMETER CHECK
+	    // Check parameter if block is enabled
+	    IF #statProcessValues.enable AND (#statDiagnostics.status = #STATUS_ENABLED) THEN
+	        // Clear status
+	        //#statDiagnostics.status := #STATUS_NO_ERROR_OCCURRED;
+	        
+	        // Preset value higher than Maximum value when counting UP;
+	        IF NOT (#configuration.countUpDown) AND (#configuration.presetvalue > #configuration.counterValueMax) THEN
+	            #statProcessValues.processValue := #configuration.presetvalue;
+	            #statErrorState := #statDiagnostics.status := #ERR_CONFIGURATION_RANGE_UP_PRESET_MAX;
+	        END_IF;
+	        
+	        // Preset value lower than Minimum value when counting DOWN;
+	        IF (#configuration.countUpDown) AND (#configuration.presetvalue < #configuration.counterValueMin) THEN
+	            #statProcessValues.processValue := #configuration.presetvalue;
+	            #statErrorState := #statDiagnostics.status := #ERR_CONFIGURATION_RANGE_DOWN_PRESET_MIN;
+	        END_IF;
+	        
+	        // Counting step value higher than Preset value and MAX/MIN distance
+	        IF (NOT (#configuration.countUpDown) AND ((#configuration.counterValueMax - #configuration.presetvalue) < #configuration.countingStep))
+	            OR (#configuration.countUpDown AND ((#configuration.presetvalue - #configuration.counterValueMin) < #configuration.countingStep))
+	        THEN
+	            #statProcessValues.processValue := #configuration.presetvalue;
+	            #statErrorState := #statDiagnostics.status := #ERR_CONFIGURATION_RANGE_PRESET_COUNTINGSTEP;
+	        END_IF;
+	    END_IF;
+	    
+	    IF #statProcessValues.enable AND (#statDiagnostics.status = #STATUS_COUNTING) THEN
+	        // Reach the MAX limit
+	        IF NOT (#configuration.countUpDown) AND (
+	            (#statProcessValues.processValue = #configuration.counterValueMax) OR
+	            ((#configuration.counterValueMax - #configuration.countingStep) < #statProcessValues.processValue))
+	        THEN
+	            #statDiagnostics.status := #STATUS_MAX_VALUE_REACHED;
+	        END_IF;
+	        
+	        // Reach the MIN limit
+	        IF #configuration.countUpDown AND (
+	            (#statProcessValues.processValue = #configuration.counterValueMin) OR
+	            ((#configuration.counterValueMin + #configuration.countingStep) > #statProcessValues.processValue))
+	        THEN
+	            #statDiagnostics.status := #STATUS_MIN_VALUE_REACHED;
+	        END_IF;
+	    END_IF;
+	    
+	END_REGION PARAMETER CHECK
+	
+	REGION ENABLING/DISABLING
+	    IF #statProcessValues.enable AND NOT #statEnablePrevious THEN
+	        // Mergeing parent- and self- reference designator if parent is present
+	        IF (#parentReferenceDesignator <> WString#'') THEN
+	            #statProcessValues.referenceDesignator := CONCAT(IN1 := #parentReferenceDesignator, IN2 := wstring#'.', IN3 := #configuration.referenceDesignator);
+	        ELSE
+	            #statProcessValues.referenceDesignator := #configuration.referenceDesignator;
+	        END_IF;
+	        //Clear alarm message string
+	        #statLimitMessage := #statLimitationMessage := '';
+	        
+	        // Initialize diagnostic informations
+	        #statDiagnostics := #statEmptyDiagnostics;
+	        #statDiagnostics.status := #STATUS_ENABLED;
+	        #statErrorState := #STATUS_NO_ERROR_OCCURRED;
+	        // Initializes moduleInterface configuration with process configuration
+	        #moduleInterface.configuration := #configuration;
+	    END_IF;
+	    #statEnablePrevious := #statProcessValues.enable;
+	END_REGION ENABLING/DISABLING
+	
+	REGION PROCESS LOGIC
+	    // Use default value and set no call status if block is disabled
+	    IF NOT #statProcessValues.enable THEN
+	        #statDiagnostics.status := #STATUS_NO_CALL;
+	        
+	        // In case of Error return default
+	    ELSIF #statDiagnostics.status.%X15 THEN
+	        //#statProcessValues.processValue := #configuration.defaultvalue;
+	        ;
+	        // No error - do process    
+	    ELSIF #statDiagnostics.status < #ERR_RANGE THEN
+	        // Write status message, set no error
+	        //#statDiagnostics.status := #STATUS_NO_ERROR_OCCURRED;
+	        
+	        REGION Counting                     
+	            // Count Up in edge --------------------------------------------------
+	            IF #tempCmdProcessInputRisingEdge AND NOT (#configuration.countUpDown)
+	            THEN
+	                IF (#statProcessValues.processValue = #configuration.counterValueMax) OR
+	                    ((#configuration.counterValueMax - #configuration.countingStep) < #statProcessValues.processValue)
+	                THEN
+	                    // RESTART At Overflow
+	                    IF #configuration.restartAtOverflow THEN
+	                        #statDiagnostics.status := #STATUS_PRESET_VALUE;
+	                        #statProcessValues.processValue := #configuration.presetvalue;
+	                        #statProcessValues.overflow := FALSE;
+	                    ELSE
+	                        // OVERFLOW stat    
+	                        #statProcessValues.overflow := TRUE;
+	                        #statDiagnostics.status := #statErrorState := #STATUS_MAX_VALUE_REACHED;
+	                    END_IF;
+	                ELSE
+	                    #statDiagnostics.status := #STATUS_COUNTING;
+	                    #statProcessValues.processValue := #statProcessValues.processValue + #configuration.countingStep;
+	                END_IF;
+	            END_IF;
+	            // END Count Up in edge --------------------------------------------------
+	            // 
+	            // Count Down in edge --------------------------------------------------
+	            IF #tempCmdProcessInputRisingEdge AND #configuration.countUpDown
+	            THEN
+	                IF (#statProcessValues.processValue = #configuration.counterValueMin) OR
+	                    ((#configuration.counterValueMin + #configuration.countingStep) > #statProcessValues.processValue)
+	                THEN
+	                    #statDiagnostics.status := #STATUS_MIN_VALUE_REACHED;
+	                    // RESTART At Overflow
+	                    IF #configuration.restartAtOverflow THEN
+	                        #statDiagnostics.status := #STATUS_PRESET_VALUE;
+	                        #statProcessValues.processValue := #configuration.presetvalue;
+	                        #statProcessValues.overflow := FALSE;
+	                    ELSE
+	                        // OVERFLOW stat    
+	                        #statProcessValues.overflow := TRUE;
+	                        #statDiagnostics.status := #statErrorState := #STATUS_MIN_VALUE_REACHED;
+	                    END_IF;
+	                ELSE
+	                    #statDiagnostics.status := #STATUS_COUNTING;
+	                    #statProcessValues.processValue := #statProcessValues.processValue - #configuration.countingStep;
+	                END_IF;
+	            END_IF;
+	            // END Count Down in edge --------------------------------------------------
+	        END_REGION Counting
+	    ELSE
+	        // HAVE SOME ERROR
+	        ;
+	    END_IF;
+	END_REGION PROCESS LOGIC
+	
+	REGION CONFIGURATION HANDLING
+	    // Refresh module interface configuration with process configuration
+	    IF #moduleInterface.commands.refreshConfiguration AND NOT #moduleInterface.commands.editConfiguration THEN
+	        #moduleInterface.configuration := #configuration;
+	    END_IF;
+	    #moduleInterface.commands.refreshConfiguration := FALSE;
+	    
+	    // Save module interface configuration to process configuration
+	    IF #moduleInterface.commands.saveConfiguration AND #moduleInterface.commands.editConfiguration THEN
+	        #configuration := #moduleInterface.configuration;
+	        // Initialize diagnostic informations
+	        #statDiagnostics := #statEmptyDiagnostics;
+	        #statDiagnostics.status := #STATUS_NO_CALL;
+	        #statErrorState := #STATUS_NO_ERROR_OCCURRED;
+	        // Mergeing parent- and self- reference designator if parent is present
+	        IF (#parentReferenceDesignator <> WString#'') THEN
+	            #statProcessValues.referenceDesignator := CONCAT(IN1 := #parentReferenceDesignator, IN2 := wstring#'.', IN3 := #configuration.referenceDesignator);
+	        ELSE
+	            #statProcessValues.referenceDesignator := #configuration.referenceDesignator;
+	        END_IF;
+	        #moduleInterface.commands.saveConfiguration := FALSE;
+	    END_IF;
+	END_REGION CONFIGURATION HANDLING
+	
+	REGION PROCESS OUTPUT SIGNALS
+	    REGION Write Process data to module interface
+	        #statProcessValues.error := #statDiagnostics.status.%X15;
+	        #statProcessValues.status := #statDiagnostics.status;
+	        #moduleInterface.monitoring := #statProcessValues;
+	        
+	    END_REGION Write Process data to module interface
+	    REGION Write work data to interface and outputs    
+	        // Write application specific static values to outputs
+	        #controlNode.monitoring.processValue := #statProcessValues.processValue;
+	        
+	        // Function status
+	        #controlNode.monitoring.valid := NOT #statProcessValues.error AND #statProcessValues.enable;
+	        #controlNode.monitoring.busy := (#statDiagnostics.status < 16#8000);
+	        #controlNode.monitoring.error := #statDiagnostics.status.%X15;
+	        // Overflow
+	        #controlNode.monitoring.overflow := #statProcessValues.overflow;
+	        // Status
+	        #controlNode.monitoring.status := #statDiagnostics.status;
+	        // ENO mechanism disabled, ENO - forced to true
+	        ENO := TRUE;
+	    END_REGION Write static values to outputs
+	END_REGION PROCESS OUTPUT SIGNALS
+END_FUNCTION_BLOCK
+

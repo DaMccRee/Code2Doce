@@ -19,3 +19,37 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+---
+
+## Third-Party Libraries
+
+### Siemens Open Library
+
+This project includes code from Siemens Open Library, which is publicly available
+and open source. The Siemens libraries used in this project are:
+
+- LAF (Automation Functions)
+- LBC (Basic Components)
+- LGF (General Functions)
+- LPMLV2022 (PackML V2022)
+- LUC (Unit Control)
+
+**Siemens Open Library License:**
+
+The Siemens libraries are provided under an open source license that permits:
+
+- Free use in commercial applications
+- Modification of the library code
+- Distribution and redistribution
+
+For more information about Siemens Open Library, please visit:
+<https://support.industry.siemens.com/cs/document/109748946>
+
+**Attribution:**
+Portions of this software include or are derived from Siemens Open Library.
+Copyright © Siemens AG. All rights reserved.
+
+**Disclaimer:**
+The Siemens libraries are provided "as is" without warranty of any kind.
+Siemens shall not be liable for any damages arising from the use of these libraries.

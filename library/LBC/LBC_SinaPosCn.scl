@@ -1,0 +1,842 @@
+﻿TYPE "LBC_typeSinaPosConfiguration"
+TITLE = LBC_typeSinaPosConfiguration
+{ Published := 'FALSE' }
+VERSION : 0.1
+//Module related configuration parameters
+   STRUCT
+      disableAlarms : Bool;   // Disable the alarms of the block
+      masterControlPopUp : Bool;   // Master control pop-up warning window enabled
+      referenceDesignator : WString[25] := WSTRING#'SinaPos';   // Device name or device ID
+   END_STRUCT;
+
+END_TYPE
+
+TYPE "LBC_typeSinaPosManualCommands"
+TITLE = LBC_typeSinaPosManualCommands
+{ Published := 'FALSE' }
+VERSION : 0.1
+//Module related manual commands from HMI
+   STRUCT
+      refreshConfiguration : Bool;   // Copy global configuration parameters into module interface for external systems
+      editConfiguration : Bool;   // Edit mode for configuration parameters in control system is active - copying into module interface is stopped
+      saveConfiguration : Bool;   // Save configuration parameters from module interface into to global configuration parameters after change
+      reset : Bool;   // Module error acknowledge / reset of errors in function block
+      enableMasterControl : Bool;   // Manual enabling Axis Master control
+      enableAxis : Bool;   // Set axis enable
+      resetAxis : Bool;   // Acknowledgement of alarms or restart of the axis (depending on configuration)
+      posRelative : Bool;   // Rising edge: Move an axis relative to its position when execution of the job began
+      posAbsolute : Bool;   // Rising edge: Move an axis to an absolute position
+      moveVelocity : Bool;   // Rising edge: Move an axis at constant velocity/speed
+      referencing : Bool;   // Rising edge: Referening the axis
+      homing : Bool;   // Rising edge: Homing the axis
+      posTraversing : Bool;   // Rising edge: Move axis to the selected travrsing position number (0-15 G120/S110; 0-63 S120)
+      stop : Bool := true;   // Reject active traversing job
+      intermediateStop : Bool := true;   // Active traversing command is interrupted
+      jogBackward : Bool;   // Jog signal source 1(default negative direction)
+      jogForward : Bool;   // Jog signal source 2(default positive direction)
+   END_STRUCT;
+
+END_TYPE
+
+TYPE "LBC_typeSinaPosCommandConfiguration"
+TITLE = LBC_typeSinaPosCommandConfiguration
+{ Published := 'FALSE' }
+VERSION : 0.1
+//Control Node Wapper command configuration values
+   STRUCT
+      parameterNumber : UInt;   // Sinamics drive parameter number for read or write 
+      parameterIndex : UInt;   // Sinamics drive parameter index for read or write 
+      selectedParameterValue : Real;   // Value of the selected Sinamics drive parameter 
+      downloadParameter : Bool;   // Downloading Sinamics drive parameters
+      uploadParameter : Bool;   // Uploading Sinamics drive parameters
+      axisObjectNumber : Byte;   // Axis/Drive object number (see at Device configuration tab)
+      positiveDirection : Bool;   // Positive direction
+      negativeDirection : Bool;   // Negative direction
+      flyingHoming : Bool;   // Select flying homing
+      position : DInt;   // Position setpoint in [LU] for operating mode Direct setpoint specification/MDI OR traversing block number for operating mode Traversing block 
+      speed : DInt;   // Velocity in [LU/min] for MDI operating mode
+      jogMode : Bool;   // Jog operation mode select TRUE: incremental; FALSE: continuous
+      overrideSpeed : Int := 100;   // Velocity override for all operating modes effective: 0-199%
+      overrideAcceleration : Int := 100;   // Acceleration override effective 0-100% 
+      overrideDeceleration : Int := 100;   // Deceleration override effective 0-100% 
+   END_STRUCT;
+
+END_TYPE
+
+TYPE "LBC_typeSinaPosProcessValues"
+TITLE = LBC_typeSinaPosProcessValues
+{ Published := 'FALSE' }
+VERSION : 0.1
+//Module related monitoring information
+   STRUCT
+      enable { ExternalWritable := 'False'} : Bool;   // Enable functionality of FB
+      referenceDesignator { ExternalWritable := 'False'} : WString[154];   // Module name
+      enabled { ExternalWritable := 'False'} : Bool;   // FB enabled, drive in PLC control
+      enableManualCmds { ExternalWritable := 'False'} : Bool;   // Enabling manual commands via interface True=Manual commands allowed, False= Manual commands forbidden
+      startMovement { ExternalWritable := 'False'} : Bool;   // The movement starts (defined by the actual configuraton parameters) on the rising edge of this signal
+      axisEnable { ExternalWritable := 'False'} : Bool;   // Set axis enable
+      resetAxis { ExternalWritable := 'False'} : Bool;   // Acknowledgement of alarms or restart of the axis (depending on configuration)
+      reset { ExternalWritable := 'False'} : Bool;   // Module error acknowledge / reset of errors in function block
+      stop { ExternalWritable := 'False'} : Bool := true;   // Reject active traversing job
+      intermediateStop { ExternalWritable := 'False'} : Bool := true;   // Active traversing command is interrupted
+      jogBackward { ExternalWritable := 'False'} : Bool;   // Jog signal source 1(default negative direction)
+      jogForward { ExternalWritable := 'False'} : Bool;   // Jog signal source 2(default positive direction)
+      axisEnabled { ExternalWritable := 'False'} : Bool;   // Drive is enabled
+      reachedPosition { ExternalWritable := 'False'} : Bool;   // Target position of the axis reached
+      setpointFixed { ExternalWritable := 'False'} : Bool;   // Setpoint is stationary (Information dependent on SINAMICS firmware: 1: S/G120 FW <4.8/<4.7.9: Transfer of parameter r2199.0; 2: S/G120 FW ≥ 4.8/≥ 4.7.9: Transfer of parameter r2683.2; 3: SINAMICS V90 PN: Transfer of parameter r2683)
+      homed { ExternalWritable := 'False'} : Bool;   // Home position set
+      axisWarn { ExternalWritable := 'False'} : Bool;   // Alarm of the drive effective 
+      axisError { ExternalWritable := 'False'} : Bool;   // Drive is faulted
+      actualMode { ExternalWritable := 'False'} : Int;   // Currently active operating mode
+      actualPosition { ExternalWritable := 'False'} : DInt;   // Current position in LU
+      actualSpeed { ExternalWritable := 'False'} : DInt;   // [1/min] Actual speed of drive
+      ePosZsw1 { ExternalWritable := 'False'} : Word;   // Status of the EPos ZSW1 (bit-granular)
+      ePosZsw2 { ExternalWritable := 'False'} : Word;   // Status of the EPos ZSW2 (bit-granular)
+      actWarn { ExternalWritable := 'False'} : Word;   // Current alarm number
+      actFault { ExternalWritable := 'False'} : Word;   // Current fault number
+      interlockGeneral { ExternalWritable := 'False'} : Bool;   // True:Normal operation, False: Locking the operation mode
+      interlockJogForward { ExternalWritable := 'False'} : Bool;   // True:Normal operation, False: Locking the operation mode
+      interlockJogBackward { ExternalWritable := 'False'} : Bool;   // True:Normal operation, False: Locking the operation mode
+      interlockWarningGeneral { ExternalWritable := 'False'} : Bool;   // Prohibeted command requested denied during interlock 
+      interlockWarningJogForward { ExternalWritable := 'False'} : Bool;   // Prohibeted command requested denied during interlock 
+      interlockWarningJogBackward { ExternalWritable := 'False'} : Bool;   // Prohibeted command requested denied during interlock 
+      Lockout { ExternalWritable := 'False'} : Bool;   // Switching on inhibited
+      valid { ExternalWritable := 'False'} : Bool;   // Communication is valid and initialized
+      busy { ExternalWritable := 'False'} : Bool;   // Function block is operating
+      error { ExternalWritable := 'False'} : Bool;   // Drive in error
+      status { ExternalWritable := 'False'} : Word;   // [-] Status code of SinaSpeed
+   END_STRUCT;
+
+END_TYPE
+
+TYPE "LBC_typeSinaPosControlNodeCommands"
+TITLE = LBC_typeSinaPosControlNodeCommands
+{ Published := 'FALSE' }
+VERSION : 0.1
+//Control Node Wapper commands
+   STRUCT
+      enableAxis { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool;   // Set axis enable
+      resetAxis { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool;   // Acknowledgement of alarms or restart of the axis (depending on configuration)
+      posRelative { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool;   // Rising edge: Move an axis relative to its position when execution of the job began
+      posAbsolute { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool;   // Rising edge: Move an axis to an absolute position
+      moveVelocity { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool;   // Rising edge: Move an axis at constant velocity/speed
+      referencing { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool;   // Rising edge: Referening the axis
+      homing { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool;   // Rising edge: Homing the axis
+      posTraversing { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool;   // Rising edge: Move axis to the selected travrsing position number (0-15 G120/S110; 0-63 S120)
+      stop { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool := true;   // Reject active traversing job
+      intermediateStop { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool := true;   // Active traversing command is interrupted
+      jogBackward { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool;   // Jog signal source 1(default negative direction)
+      jogForward { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool;   // Jog signal source 2(default positive direction)
+      reset { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool;   // Renitialiazing the block
+   END_STRUCT;
+
+END_TYPE
+
+TYPE "LBC_typeSinaPosControlNodeMonitoring"
+TITLE = LBC_typeSinaPosControlNodeMonitoring
+{ Published := 'FALSE' }
+VERSION : 0.1
+//Control Node Wapper monitoring values
+   STRUCT
+      valid { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool;   // Communication is valid and initialized
+      busy { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool;   // Function block is operating
+      error { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool;   // Drive in error
+      status { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Word;   // [-] Status code of SinaSpeed
+      axisEnabled { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool;   // The technology object is enabled. Motion commands can be executed
+      actualPosition { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : DInt;   // Current position in LU
+      actualSpeed { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : DInt;   // [1/min] Actual speed of drive
+      interlockGeneralOut { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool;   // Interlock General is active
+      interlockJogForwardOut { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool;   // Interlock Jog Forward is active
+      interlockJogBackwardOut { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool;   // Interlock Jog Backward is active
+   END_STRUCT;
+
+END_TYPE
+
+TYPE "LBC_typeSinaPosInterface"
+TITLE = LBC_typeSinaPosInterface
+{ Published := 'FALSE' }
+VERSION : 0.1
+//Module interface for external systems
+   STRUCT
+      commandConfiguration { S7_SetPoint := 'False'} : "LBC_typeSinaPosCommandConfiguration";   // Module for upload and download parameters to the drive
+      commands { S7_SetPoint := 'False'} : "LBC_typeSinaPosManualCommands";   // Module related manual commands from HMI
+      monitoring { ExternalWritable := 'False'; S7_SetPoint := 'False'} : "LBC_typeSinaPosProcessValues";   // Module related monitoring information
+      configuration { S7_SetPoint := 'False'} : "LBC_typeSinaPosConfiguration";   // Module related configuration parameters
+   END_STRUCT;
+
+END_TYPE
+
+TYPE "LBC_typeSinaPosControlNode"
+TITLE = LBC_typeSinaPosControlNode
+{ Published := 'FALSE' }
+VERSION : 0.1
+//Module related control node wrapper
+   STRUCT
+      commandConfiguration { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'; S7_SetPoint := 'False'} : "LBC_typeSinaPosCommandConfiguration";
+      commands { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'; S7_SetPoint := 'False'} : "LBC_typeSinaPosControlNodeCommands";
+      monitoring { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'; S7_SetPoint := 'False'} : "LBC_typeSinaPosControlNodeMonitoring";
+   END_STRUCT;
+
+END_TYPE
+
+TYPE "LBC_typeSinaPosCommandStates"
+{ Published := 'FALSE' }
+VERSION : 0.1
+   STRUCT
+      posRelative { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool;   // Rising edge: Move an axis relative to its position when execution of the job began
+      posAbsolute { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool;   // Rising edge: Move an axis to an absolute position
+      moveVelocity { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool;   // Rising edge: Move an axis at constant velocity/speed
+      referencing { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool;   // Rising edge: Referening the axis
+      homing { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool;   // Rising edge: Homing the axis
+      posTraversing { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool;   // Rising edge: Move axis to the selected travrsing position number (0-15 G120/S110; 0-63 S120)
+      reset { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool;   // Internal storage for edge detection of 'reset'
+      resetAxis { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool;   // TRUE: Acknowledgement of alarms or restart of the axis (depending on configuration)
+      stop { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool := true;   // Internal storage for edge detection of 'stop'
+      intermediateStop { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool := true;   // Internal storage for edge detection of 'intermediateStop'
+   END_STRUCT;
+
+END_TYPE
+
+FUNCTION_BLOCK "LBC_SinaPosCn"
+TITLE = LBC_SinaPosCn
+{ S7_Optimized_Access := 'TRUE' ; Published := 'FALSE' }
+AUTHOR : Siemens_Digital_Industry
+FAMILY : LBC
+NAME : LBC_SinaPosCn
+//This function block offers functionalities for drive control. It can be used for  position-controled axis applications. Communication with the Drive using Standard Telegram 111.
+   VAR_INPUT 
+      enable : Bool;   // Enable functionality of FB
+      parentReferenceDesignator { S7_HiddenAssignment := 'Hide'} : WString[128];   // Name of the parent module for composing the module name
+      enableManualCmds : Bool;   // Enabling manual commands via interface True=Manual commands allowed, False= Manual commands forbidden
+      interlockGeneral : Bool := true;   // TRUE: Normal operation, FALSE: Locking the operation mode
+      interlockJogForward : Bool := true;   // TRUE: Normal operation, FALSE: Locking the operation mode
+      interlockJogBackward : Bool := true;   // TRUE: Normal operation, FALSE: Locking the operation mode
+      hwID : HW_IO := 0;   // Hardware Identifer actual value slot, can be the same as HWIDSTW
+   END_VAR
+
+   VAR_IN_OUT 
+      configuration : "LBC_typeSinaPosConfiguration";   // Module related configuration parameters
+      moduleInterface : "LBC_typeSinaPosInterface";   // Module interface for external systems
+      controlNode : "LBC_typeSinaPosControlNode";
+   END_VAR
+
+   VAR 
+      instSinaPos {InstructionName := 'SinaPos'; LibVersion := '2.1'; ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'; S7_SetPoint := 'False'} : SinaPos;   // Instance of the SinaSpeed block
+      instSinaParaS {InstructionName := 'SinaParaS'; LibVersion := '1.1'; ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'; S7_SetPoint := 'False'} : SinaParaS;   // Instance of the SinaParaS block
+      statDisableAlarms { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool;   // TRUE: Disable the alarms of the block
+      statResetPrevious { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool;   // Previous value of 'Reset' input
+      statEnablePrevious { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool;   // Previous value of 'enable' input
+      statEnableManualCmdsPrevious { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool;   // Previous value of 'enableManualCmds' input
+      statFirstCall { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool := true;   // First call flag for reference designator initialization
+      statConfigAxis { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : DWord := 16#0007;   // Current binary selection of PZD1 and PZD4 control word  (Standard telegram 111)
+      statModePositioning { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Int;   // Operating mode selector 1:relative positioning; 2:absolute positioning;3:positioning as setup;4:homing procedure;5:set home position;6:traversing block 0–15/63(G120/S120);7:jog;8:jog incremental
+      statProcessValues { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'; S7_SetPoint := 'False'} : "LBC_typeSinaPosProcessValues";   // Module related monitoring information
+      statCurrentInputs { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'; S7_SetPoint := 'False'} : "LBC_typeSinaPosCommandStates";   // Current state of the edge detected inputs of the FB commands
+      statPreviousInputs { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'; S7_SetPoint := 'False'} : "LBC_typeSinaPosCommandStates";   // Previous state of the edge detected FB input commands  
+      statCurrentInterface { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'; S7_SetPoint := 'False'} : "LBC_typeSinaPosCommandStates";   // Current state of the edge detected interface commands
+      statPreviousInterface { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'; S7_SetPoint := 'False'} : "LBC_typeSinaPosCommandStates";   // Previous state of the edge detected interface commands  
+      statActualParameter { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : UDInt;   // Actual array index
+      statPrevDone { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool;   // Parameter read/write rising edge memory
+      statParaErrorPrev { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool;   // Parameter read/write error rising edge memory
+      statReadWriteError { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool;   // Parameter read/write error flag bit
+      statStartMovement { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool;   // Parameter to store temporary the start movement command rising edge event
+   END_VAR
+
+   VAR CONSTANT 
+      STATUS_NO_CALL : Word := 16#7000;   // Status: No job being currently processed
+      STATUS_NO_ERROR_OCCURRED : Word := 16#7002;   // Status: No error. Block is being processed
+      STATUS_ALL_INTERLOCKS_ACTIVE : Word := 16#7100;   // All interlocks are active
+      STATUS_INTERLOCK_GENERAL_ACTIVE : Word := 16#7101;   // Interlock general active
+      STATUS_INTERLOCK_JOG_FORWARD_ACTIVE : Word := 16#7102;   // interlock jog forward active
+      STATUS_INTERLOCK_JOG_BACKWARD_ACTIVE : Word := 16#7103;   // interlock jog backward active
+      STATUS_INTERLOCK_GENERAL_AND_FORWARD_ACTIVE : Word := 16#7104;   // interlock general and jog forward active
+      STATUS_INTERLOCK_GENERAL_AND_BACKWARD_ACTIVE : Word := 16#7105;   // interlock general and jog backward active
+      STATUS_INTERLOCK_JOG_BACKWARD_AND_FORWARD_ACTIVE : Word := 16#7106;   // interloc jog forward and backward active
+      ERR_INVALID_PARAMETER_SET : Word := 16#8100;   // Error: Invalid Simatics parameter set
+      ERR_SINAMICS_DOWNLOAD_PARAMETERS : Word := 16#8104;   // Error: Wrong HW ID or not Sinamics drive
+      ERR_INVALID_OPERATION_MODE : Word := 16#8202;   // Error: Incorrect operating mode selected
+      ERR_INVALID_OVERRIDE : Word := 16#8203;   // Error: Incorrect parameterization of the override inputs
+      ERR_INVALID_TRAVERSING : Word := 16#8204;   // Error: Invalid traversing block number
+      ERR_DRIVE_FAULT_ACTIVE : Word := 16#8401;   // Error: Error in drive 
+      ERR_ON_INHIBIT_ACTIVE : Word := 16#8402;   // Error:  Switching on inhibited
+      ERR_DPRD_DAT : Word := 16#8600;   // Error:  Error in the communication with DPRD_DAT
+      ERR_DPWR_DAT : Word := 16#8601;   // Error:  Error in the communication with DPWR_DAT
+      "ERR_DRIVE_FAULT_&_PARAM" : Word := 16#8501;   // Error: Error in drive and invalid sinamics parameter set
+      "ERR_ON_INHIBIT_&_PARAM" : Word := 16#8502;   // Error:  Switching on inhibited and invalid sinamics parameter set
+      "ERR_DPRD_DAT_&_PARAM" : Word := 16#8700;   // Error:  Error in the communication with DPRD_DAT and invalid sinamics parameter set
+      "ERR_DPWR_DAT_&_PARAM" : Word := 16#8701;   // Error:  Error in the communication with DPWR_DAT and invalid sinamics parameter set
+      "ERR_DRIVE_FAULT_&_DOWNLOAD" : Word := 16#8505;   // Error: Error in drive and wrong HW ID or not Sinamics drive
+      "ERR_ON_INHIBIT_&_DOWNLOAD" : Word := 16#8506;   // Error:  Switching on inhibited and wrong HW ID or not Sinamics drive
+      "ERR_DPRD_DAT_&_DOWNLOAD" : Word := 16#8704;   // Error:  Error in the communication with DPRD_DAT and wrong HW ID or not Sinamics drive
+      "ERR_DPWR_DAT_&_DOWNLOAD" : Word := 16#8705;   // Error:  Error in the communication with DPWR_DAT and wrong HW ID or not Sinamics drive
+      INIT_VALUE : UInt;   // Start index
+      POS_RELATIVE_CONST : Int := 1;   // Constant for operation mode relative positioning
+      POS_ABSOLUTE_CONST : Int := 2;   // Constant for operation mode absolute positioning
+      MOVE_VELOCITY_CONST : Int := 3;   // Constant for operation mode move velocity
+      REFERENCING_CONST : Int := 4;   // Constant for operation mode referencing
+      HOMING_CONST : Int := 5;   // Constant for operation mode homing
+      POS_TRAVERSING_CONST : Int := 6;   // Constant for operation mode position traversing 
+      CONTINUOUS_JOG_CONST : Int := 7;   // Constant for operation mode continuous jog
+      INCREMENTAL_JOG_CONST : Int := 8;   // Constant for operation mode incremental jog
+   END_VAR
+
+
+BEGIN
+	REGION BLOCK INFO HEADER
+	    //===============================================================================
+	    // Siemens / (c)Copyright 2020-2024
+	    //-------------------------------------------------------------------------------
+	    // Title:            LBC_SinaPosCn
+	    // Comment/Function: This function block offers functionalities for drive control.  
+	    //                   It can be used for  position-controled axis applications.
+	    //                   Communication with the Drive using Standard Telegram 111.
+	    // Library/Family:   LBC - Library of Basic Control modules
+	    // Author:           Siemens Digital Industries
+	    // Tested with:      S7-PLCSIM Advanced 6.0
+	    // Engineering:      TIA Portal V19
+	    // Restrictions:     ENO mechanism is not used - forced to TRUE.
+	    //                   Communication with the Drive using Standard Telegam 111.
+	    // Requirements:     PLC (S7-1200 / S7-1500)
+	    //-------------------------------------------------------------------------------
+	    // Change log table:
+	    // Version  | Date       | Expert in charge        | Changes applied
+	    // 03.00.00 | 16.09.2024 | SIMATIC Systems Support | New block for replacing old Control Node Wrapper
+	    // 03.00.01 | 10.10.2024 | SIMATIC Systems Support | Corrected "Reset Axis" Region to not reset the block
+	    //===============================================================================
+	END_REGION BLOCK INFO HEADER
+	
+	REGION DESCRIPTION
+	(/*
+	This function block offers functionalities for drive control. It can be used for  position-controled axis applications.
+	Communication with the Drive using Standard Telegram 111.
+	
+	The block is used as a wrapper to adopt the standardized interface from LBC to the standard motion control library (SinaPos).  
+	With the LBC customization, the same type of faceplates can be provided for the SinaSpeed block, as they are included for all other blocks.
+	
+	The interfaces and the controlling of the SinaPos function blocks is based on the PLCopen standard V2.0 with taking into account behavior of execute and enable inputs.
+	
+	ReadMe
+	:    This block is using the library SinaPos that is used to operate motion control technology (MC).  
+	For more information about the block operation, please refer to the LAxisCtrl manual at the Siemens Industry Online Support:
+	:    https://support.industry.siemens.com/cs/document/109485727
+	
+	---
+	
+	*/)
+	END_REGION DESCRIPTION
+	
+	REGION Inputs/Configuration mapping
+	    
+	    // Creating the complete name during the first call of the FB
+	    IF #statFirstCall THEN
+	        // Merging parent- and self- reference designator if parent is present
+	        IF (#parentReferenceDesignator <> WSTRING#'') THEN
+	            #statProcessValues.referenceDesignator := CONCAT(IN1 := #parentReferenceDesignator, IN2 := WSTRING#'.', IN3 := #configuration.referenceDesignator);
+	        ELSE
+	            #statProcessValues.referenceDesignator := #configuration.referenceDesignator;
+	        END_IF;
+	        
+	        //Connecting HW identifier with the instance block during first cycle
+	        #instSinaPos.HWIDSTW := #hwID;
+	        #instSinaPos.HWIDZSW := #hwID;
+	        #instSinaParaS.hardwareId := #hwID;
+	        #statFirstCall := FALSE;
+	    END_IF;
+	    
+	    //Copy signals for internal use
+	    
+	    #statProcessValues.interlockGeneral := #interlockGeneral;
+	    #statProcessValues.interlockJogForward := #interlockJogForward;
+	    #statProcessValues.interlockJogBackward := #interlockJogBackward;
+	    #statProcessValues.enableManualCmds := #enableManualCmds;
+	    // Copy configuration to static for usage in supervision
+	    #statDisableAlarms := #configuration.disableAlarms;
+	    // Assign and initialize internal variables
+	    REGION Inputs with edge detection
+	        //Inputs from FB
+	        #statCurrentInputs.posAbsolute := #controlNode.commands.posAbsolute;
+	        #statCurrentInputs.posRelative := #controlNode.commands.posRelative;
+	        #statCurrentInputs.moveVelocity := #controlNode.commands.moveVelocity;
+	        #statCurrentInputs.referencing := #controlNode.commands.referencing;
+	        #statCurrentInputs.homing := #controlNode.commands.homing;
+	        #statCurrentInputs.posTraversing := #controlNode.commands.posTraversing;
+	        #statCurrentInputs.intermediateStop := #controlNode.commands.intermediateStop;
+	        #statCurrentInputs.stop := #controlNode.commands.stop;
+	        #statCurrentInputs.reset := #controlNode.commands.reset;
+	        #statCurrentInputs.resetAxis := #controlNode.commands.resetAxis;
+	        
+	        //Inputs from interface
+	        //edge detected interface commands
+	        #statCurrentInterface.posAbsolute := #moduleInterface.commands.posAbsolute;
+	        #statCurrentInterface.posRelative := #moduleInterface.commands.posRelative;
+	        #statCurrentInterface.moveVelocity := #moduleInterface.commands.moveVelocity;
+	        #statCurrentInterface.referencing := #moduleInterface.commands.referencing;
+	        #statCurrentInterface.homing := #moduleInterface.commands.homing;
+	        #statCurrentInterface.posTraversing := #moduleInterface.commands.posTraversing;
+	        #statCurrentInterface.stop := #moduleInterface.commands.stop;
+	        #statCurrentInterface.intermediateStop := #moduleInterface.commands.intermediateStop;
+	        #statCurrentInterface.reset := #moduleInterface.commands.reset;
+	        #statCurrentInterface.resetAxis := #moduleInterface.commands.resetAxis;
+	        
+	        IF NOT #statProcessValues.enableManualCmds AND #statEnableManualCmdsPrevious THEN
+	            //Reset manualCommands at interface after manual mode enabling gone
+	            #moduleInterface.commands.posAbsolute :=
+	            #moduleInterface.commands.posRelative :=
+	            #moduleInterface.commands.moveVelocity :=
+	            #moduleInterface.commands.referencing :=
+	            #moduleInterface.commands.homing :=
+	            #moduleInterface.commands.posTraversing :=
+	            #moduleInterface.commands.resetAxis :=
+	            #moduleInterface.commands.reset := FALSE;
+	            #moduleInterface.commands.intermediateStop :=
+	            #moduleInterface.commands.stop := TRUE;
+	        END_IF;
+	    END_REGION Inputs with edge detection
+	    
+	    REGION Interlock independent command generation for the instance
+	        
+	        IF ((NOT #statCurrentInputs.intermediateStop AND #statPreviousInputs.intermediateStop) OR (NOT #statCurrentInterface.intermediateStop AND #statPreviousInterface.intermediateStop)) THEN
+	            #statProcessValues.intermediateStop := FALSE;
+	        ELSIF #statCurrentInputs.intermediateStop AND #statCurrentInterface.intermediateStop THEN
+	            #statProcessValues.intermediateStop := TRUE;
+	        END_IF;
+	        
+	        IF ((NOT #statCurrentInputs.stop AND #statPreviousInputs.stop) OR (NOT #statCurrentInterface.stop AND #statPreviousInterface.stop)) THEN
+	            #statProcessValues.stop := FALSE;
+	        ELSIF #statCurrentInputs.stop AND #statCurrentInterface.stop THEN
+	            #statProcessValues.stop := TRUE;
+	        END_IF;
+	        
+	        #statProcessValues.reset := (#statCurrentInputs.reset AND NOT #statPreviousInputs.reset) OR (#statCurrentInterface.reset AND NOT #statPreviousInterface.reset);
+	        #statProcessValues.resetAxis := (#statCurrentInputs.resetAxis AND NOT #statPreviousInputs.resetAxis) OR (#statCurrentInterface.resetAxis AND NOT #statPreviousInterface.resetAxis);
+	        #statProcessValues.enable := #enable;
+	        #statProcessValues.axisEnable := #controlNode.commands.enableAxis;
+	        
+	        
+	        IF #statProcessValues.enableManualCmds THEN
+	            #statProcessValues.axisEnable := #controlNode.commands.enableAxis OR #moduleInterface.commands.enableAxis;
+	            ;
+	            #statProcessValues.enable := #enable OR #moduleInterface.commands.enableMasterControl;
+	            
+	        ELSIF NOT #statProcessValues.enableManualCmds AND #statEnableManualCmdsPrevious THEN
+	            //Reset manualCommands at interface after manual mode enabling gone
+	            #moduleInterface.commands.enableMasterControl :=
+	            #moduleInterface.commands.enableAxis := FALSE;
+	        END_IF;
+	    END_REGION Interlock independent command generation for the instance
+	    REGION Interlock dependent commands
+	        
+	        IF #statProcessValues.interlockJogForward THEN  //Not locked, normal operation
+	            #controlNode.monitoring.interlockJogForwardOut := FALSE;
+	            //Interlock dependent inputs without edge detectin
+	            #statProcessValues.jogForward := #controlNode.commands.jogForward;
+	            
+	            //Interlock dependent interface commands without edge detection
+	            IF #statProcessValues.enableManualCmds THEN
+	                #statProcessValues.jogForward := #controlNode.commands.jogForward OR #moduleInterface.commands.jogForward;
+	            ELSIF NOT #statProcessValues.enableManualCmds AND #statEnableManualCmdsPrevious THEN
+	                //Reset manualCommands at interface after manual mode enabling gone
+	                #moduleInterface.commands.jogForward := FALSE;
+	            END_IF;
+	            // if jog command active set the jog operation type
+	            IF #statProcessValues.jogForward AND NOT #controlNode.commandConfiguration.jogMode THEN
+	                #statModePositioning := #CONTINUOUS_JOG_CONST;
+	                #statStartMovement := FALSE;
+	            ELSIF #statProcessValues.jogForward AND #controlNode.commandConfiguration.jogMode THEN
+	                #statModePositioning := #INCREMENTAL_JOG_CONST;
+	                #statStartMovement := TRUE;
+	            END_IF;
+	            
+	        ELSIF NOT #statProcessValues.interlockJogForward THEN //Locked operation
+	            #controlNode.monitoring.interlockJogForwardOut := TRUE;
+	            //If commands came in during interlock-> Interlock error
+	            //commands without edge detection interlcok errors
+	            IF NOT #statProcessValues.jogForward AND (#moduleInterface.commands.jogForward OR #controlNode.commands.jogForward) THEN
+	                #statProcessValues.interlockWarningJogForward := TRUE;
+	            END_IF;
+	        END_IF;
+	        
+	        IF #statProcessValues.interlockJogBackward THEN  //Not locked, normal operation
+	            #controlNode.monitoring.interlockJogBackwardOut := FALSE;
+	            //Interlock dependent inputs without edge detectin
+	            #statProcessValues.jogBackward := #controlNode.commands.jogBackward;
+	            
+	            //Interlock dependent interface commands without edge detection
+	            IF #statProcessValues.enableManualCmds THEN
+	                #statProcessValues.jogBackward := #controlNode.commands.jogBackward OR #moduleInterface.commands.jogBackward;
+	            ELSIF NOT #statProcessValues.enableManualCmds AND #statEnableManualCmdsPrevious THEN
+	                //Reset manualCommands at interface after manual mode enabling gone
+	                #moduleInterface.commands.jogBackward := FALSE;
+	            END_IF;
+	            // if jog command active set the jog operation type
+	            IF #statProcessValues.jogBackward AND NOT #controlNode.commandConfiguration.jogMode THEN
+	                #statModePositioning := #CONTINUOUS_JOG_CONST;
+	                #statStartMovement := FALSE;
+	            ELSIF #statProcessValues.jogBackward AND #controlNode.commandConfiguration.jogMode THEN
+	                #statModePositioning := #INCREMENTAL_JOG_CONST;
+	                #statStartMovement := TRUE;
+	            END_IF;
+	            
+	        ELSIF NOT #statProcessValues.interlockJogBackward THEN //Locked operation
+	            #controlNode.monitoring.interlockJogBackwardOut := TRUE;
+	            //If commands came in during interlock-> Interlock error
+	            //commands without edge detection interlock errors
+	            IF NOT #statProcessValues.jogBackward AND (#moduleInterface.commands.jogBackward OR #controlNode.commands.jogBackward) THEN
+	                #statProcessValues.interlockWarningJogBackward := TRUE;
+	            END_IF;
+	        END_IF;
+	        
+	        
+	        
+	        IF #statProcessValues.interlockGeneral THEN  //Not locked, normal operation
+	            #controlNode.monitoring.interlockGeneralOut := FALSE;
+	            //Interlock dependent inputs with edge detectin 
+	            //set appropriate mode selctor value start the movement with the start signal
+	            IF (#statCurrentInputs.posRelative AND NOT #statPreviousInputs.posRelative) OR (#statCurrentInterface.posRelative AND NOT #statPreviousInterface.posRelative) THEN
+	                #statModePositioning := #POS_RELATIVE_CONST;
+	                #statStartMovement := TRUE;
+	            END_IF;
+	            
+	            IF (#statCurrentInputs.posAbsolute AND NOT #statPreviousInputs.posAbsolute) OR (#statCurrentInterface.posAbsolute AND NOT #statPreviousInterface.posAbsolute) THEN
+	                #statModePositioning := #POS_ABSOLUTE_CONST;
+	                #statStartMovement := TRUE;
+	            END_IF;
+	            
+	            IF (#statCurrentInputs.moveVelocity AND NOT #statPreviousInputs.moveVelocity) OR (#statCurrentInterface.moveVelocity AND NOT #statPreviousInterface.moveVelocity) THEN
+	                #statModePositioning := #MOVE_VELOCITY_CONST;
+	                #statStartMovement := TRUE;
+	            END_IF;
+	            
+	            IF (#statCurrentInputs.referencing AND NOT #statPreviousInputs.referencing) OR (#statCurrentInterface.referencing AND NOT #statPreviousInterface.referencing) THEN
+	                #statModePositioning := #REFERENCING_CONST;
+	                #statStartMovement := TRUE;
+	            END_IF;
+	            
+	            IF (#statCurrentInputs.homing AND NOT #statPreviousInputs.homing) OR (#statCurrentInterface.homing AND NOT #statPreviousInterface.homing) THEN
+	                #statModePositioning := #HOMING_CONST;
+	                #statStartMovement := TRUE;
+	            END_IF;
+	            
+	            IF (#statCurrentInputs.posTraversing AND NOT #statPreviousInputs.posTraversing) OR (#statCurrentInterface.posTraversing AND NOT #statPreviousInterface.posTraversing) THEN
+	                #statModePositioning := #POS_TRAVERSING_CONST;
+	                #statStartMovement := TRUE;
+	            END_IF;
+	            
+	            
+	        ELSIF  NOT #statProcessValues.interlockGeneral THEN//Locked operation
+	            #controlNode.monitoring.interlockGeneralOut := TRUE;
+	            //If commands came in during interlock-> Interlcok error
+	            //commands with edge detection interlock errors
+	            IF (#statCurrentInputs.posRelative AND NOT #statPreviousInputs.posRelative) OR (#statCurrentInterface.posRelative AND NOT #statPreviousInterface.posRelative) THEN
+	                #statProcessValues.interlockWarningGeneral := TRUE;
+	            END_IF;
+	            IF (#statCurrentInputs.posAbsolute AND NOT #statPreviousInputs.posAbsolute) OR (#statCurrentInterface.posAbsolute AND NOT #statPreviousInterface.posAbsolute) THEN
+	                #statProcessValues.interlockWarningGeneral := TRUE;
+	            END_IF;
+	            IF (#statCurrentInputs.moveVelocity AND NOT #statPreviousInputs.moveVelocity) OR (#statCurrentInterface.moveVelocity AND NOT #statPreviousInterface.moveVelocity) THEN
+	                #statProcessValues.interlockWarningGeneral := TRUE;
+	            END_IF;
+	            IF (#statCurrentInputs.referencing AND NOT #statPreviousInputs.referencing) OR (#statCurrentInterface.referencing AND NOT #statPreviousInterface.referencing) THEN
+	                #statProcessValues.interlockWarningGeneral := TRUE;
+	            END_IF;
+	            IF (#statCurrentInputs.homing AND NOT #statPreviousInputs.homing) OR (#statCurrentInterface.homing AND NOT #statPreviousInterface.homing) THEN
+	                #statProcessValues.interlockWarningGeneral := TRUE;
+	            END_IF;
+	            IF (#statCurrentInputs.posTraversing AND NOT #statPreviousInputs.posTraversing) OR (#statCurrentInterface.posTraversing AND NOT #statPreviousInterface.posTraversing) THEN
+	                #statProcessValues.interlockWarningGeneral := TRUE;
+	            END_IF;
+	        END_IF;
+	    END_REGION Interlock dependent commands
+	    
+	    
+	END_REGION Inputs/Configuration mapping
+	
+	REGION RESET
+	    // Restarting FB
+	    IF (#controlNode.commands.reset OR #moduleInterface.commands.reset) AND NOT #statResetPrevious THEN
+	        #statProcessValues.enable := FALSE;
+	        #statReadWriteError := FALSE;
+	        #statModePositioning := UINT_TO_INT(#INIT_VALUE);
+	        //Reset command will also delet the interlcok error
+	        #statProcessValues.interlockWarningGeneral := FALSE;
+	    ELSIF #moduleInterface.commands.reset AND #statResetPrevious THEN
+	        // If the reset came from an HMI deactivates the interface #reset command
+	        #moduleInterface.commands.reset := FALSE;
+	    ELSE
+	        //Normal operation
+	        ;
+	    END_IF;
+	    // setting previous reset valu for edge detection
+	    #statResetPrevious := (#controlNode.commands.reset OR #moduleInterface.commands.reset);
+	    
+	END_REGION RESET
+	REGION RESET_AXIS
+	    IF #statProcessValues.resetAxis THEN
+	        #statReadWriteError := FALSE;
+	        #statModePositioning := UINT_TO_INT(#INIT_VALUE);
+	    END_IF;
+	END_REGION RESET_AXIS
+	
+	REGION ENABLING/DISABLING
+	    IF #statProcessValues.enable AND NOT #statEnablePrevious THEN
+	        // Copy configuration to static for usage in associated value of supervision
+	        // Merging parent- and self- reference designator if parent is present
+	        IF (#parentReferenceDesignator <> WSTRING#'') THEN
+	            #statProcessValues.referenceDesignator := CONCAT(IN1 := #parentReferenceDesignator, IN2 := WSTRING#'.', IN3 := #configuration.referenceDesignator);
+	        ELSE
+	            #statProcessValues.referenceDesignator := #configuration.referenceDesignator;
+	        END_IF;
+	        
+	        #moduleInterface.configuration := #configuration;
+	        #controlNode.monitoring.busy := TRUE;
+	    ELSIF NOT #statProcessValues.enable THEN
+	        #statProcessValues.status := #STATUS_NO_CALL;
+	        #instSinaPos.EnableAxis := FALSE;
+	        #instSinaPos();
+	    END_IF;
+	    #statEnablePrevious := #statProcessValues.enable;
+	    
+	END_REGION ENABLING/DISABLING
+	
+	REGION CONFIGURATION HANDLING
+	    // Refresh module interface configuration with process configuration
+	    IF #moduleInterface.commands.refreshConfiguration AND NOT #moduleInterface.commands.editConfiguration THEN
+	        #moduleInterface.configuration := #configuration;
+	        #moduleInterface.commandConfiguration := #controlNode.commandConfiguration;
+	    END_IF;
+	    
+	    #moduleInterface.commands.refreshConfiguration := FALSE;
+	    
+	    // Save module interface configuration to process configuration
+	    IF #moduleInterface.commands.saveConfiguration AND #moduleInterface.commands.editConfiguration THEN
+	        #configuration := #moduleInterface.configuration;
+	        #controlNode.commandConfiguration := #moduleInterface.commandConfiguration;
+	        
+	        // Merging parent- and self- reference designator if parent is present
+	        IF (#parentReferenceDesignator <> WSTRING#'') THEN
+	            #statProcessValues.referenceDesignator := CONCAT(IN1 := #parentReferenceDesignator, IN2 := WSTRING#'.', IN3 := #configuration.referenceDesignator);
+	        ELSE
+	            #statProcessValues.referenceDesignator := #configuration.referenceDesignator;
+	        END_IF;
+	        #moduleInterface.commands.saveConfiguration := FALSE;
+	    END_IF;
+	END_REGION CONFIGURATION HANDLING
+	
+	REGION PROCESS LOGIC
+	    
+	    REGION Upload/Download SINAMICS S/G drives setting
+	        
+	        // Forbid download and upload at the same time
+	        IF #controlNode.commandConfiguration.downloadParameter AND #controlNode.commandConfiguration.uploadParameter THEN
+	            #controlNode.commandConfiguration.downloadParameter := #moduleInterface.commandConfiguration.downloadParameter := FALSE;
+	            #controlNode.commandConfiguration.uploadParameter := #moduleInterface.commandConfiguration.uploadParameter := FALSE;
+	        END_IF;
+	        
+	        // Start download/upload if the drive is Sinamics S/G and the axis setting is valid
+	        IF #controlNode.commandConfiguration.downloadParameter OR #controlNode.commandConfiguration.uploadParameter THEN
+	            
+	            // Setting Axis/Drive object number (see at drive Device configuration)
+	            #instSinaParaS.AxisNo := #controlNode.commandConfiguration.axisObjectNumber;
+	            // Select the actual parameter and index to read/write from 
+	            #instSinaParaS.Parameter := #controlNode.commandConfiguration.parameterNumber;
+	            #instSinaParaS.Index := #controlNode.commandConfiguration.parameterIndex;
+	            
+	            // Set the actual parameter value to download to Sinamics drive
+	            IF #controlNode.commandConfiguration.downloadParameter THEN
+	                #instSinaParaS.ReadWrite := TRUE;
+	                #instSinaParaS.ValueWrite1 := #controlNode.commandConfiguration.selectedParameterValue;
+	                #instSinaParaS.ValueWrite2 := REAL_TO_DINT(#controlNode.commandConfiguration.selectedParameterValue);
+	            ELSE
+	                #instSinaParaS.ReadWrite := FALSE;
+	            END_IF;
+	            
+	            // Call instance of SinaParaS block
+	            #instSinaParaS();
+	            // Starts the instance block
+	            #instSinaParaS.Start := TRUE;
+	            //upload parameter from a drive
+	            IF #controlNode.commandConfiguration.uploadParameter THEN
+	                //Put the SinaParaS real or integer type output to the parameter value container 
+	                IF #instSinaParaS.ValueRead2 <> #INIT_VALUE THEN
+	                    #controlNode.commandConfiguration.selectedParameterValue := #moduleInterface.commandConfiguration.selectedParameterValue := #instSinaParaS.ValueRead2;
+	                ELSE
+	                    #controlNode.commandConfiguration.selectedParameterValue := #moduleInterface.commandConfiguration.selectedParameterValue := #instSinaParaS.ValueRead1;
+	                END_IF;
+	            END_IF;
+	        END_IF;
+	        
+	        IF #instSinaParaS.Done AND NOT #statPrevDone THEN
+	            //Clear the parameter value field after download
+	            IF #controlNode.commandConfiguration.downloadParameter THEN
+	                #controlNode.commandConfiguration.selectedParameterValue := #moduleInterface.commandConfiguration.selectedParameterValue := #INIT_VALUE;
+	            END_IF;
+	            #controlNode.commandConfiguration.downloadParameter := FALSE;
+	            #controlNode.commandConfiguration.uploadParameter := FALSE;
+	            #instSinaParaS.Start := FALSE;
+	            #statReadWriteError := FALSE;
+	        END_IF;
+	        //Parameterization error handling
+	        IF #instSinaParaS.Error AND NOT #statParaErrorPrev THEN
+	            #statReadWriteError := TRUE;
+	            #controlNode.commandConfiguration.downloadParameter := #moduleInterface.commandConfiguration.downloadParameter := FALSE;
+	            #controlNode.commandConfiguration.uploadParameter := #moduleInterface.commandConfiguration.uploadParameter := FALSE;
+	            #instSinaParaS.Start := FALSE;
+	            
+	        END_IF;
+	        //edge detection for parameter read/write status
+	        #statPrevDone := #instSinaParaS.Done;
+	        #statParaErrorPrev := #instSinaParaS.Error;
+	        
+	    END_REGION Upload/Download SINAMICS S/G drives setting
+	    
+	    REGION SinaPos block call
+	        // If block is disabled then set no call status
+	        IF NOT #statProcessValues.enable THEN
+	            #statProcessValues.status := #STATUS_NO_CALL;
+	        ELSE //Normal block operation in case of enable
+	            
+	            //ExecutionMode input of the instance require high signal during processing
+	            IF #statStartMovement AND NOT #statProcessValues.startMovement THEN
+	                #statProcessValues.stop := TRUE;            // If start command stop and intermediate stop command clear (inverted stop signals)
+	                #statProcessValues.intermediateStop := TRUE;
+	                #statProcessValues.startMovement := TRUE; //Start execution
+	                #statStartMovement := FALSE;
+	            ELSIF #statStartMovement AND #statProcessValues.startMovement THEN
+	                #statProcessValues.startMovement := FALSE; //Abort execution for new rising edge of the 'StartMovement' command
+	            END_IF;
+	            
+	            //setting of SinaPos instance inputs
+	            #instSinaPos.ModePos := #statModePositioning;
+	            #instSinaPos.EnableAxis := #statProcessValues.axisEnable;
+	            #instSinaPos.CancelTraversing := #statProcessValues.stop;
+	            #instSinaPos.IntermediateStop := #statProcessValues.intermediateStop;
+	            #instSinaPos.Positive := #controlNode.commandConfiguration.positiveDirection;
+	            #instSinaPos.Negative := #controlNode.commandConfiguration.negativeDirection;
+	            #instSinaPos.Jog1 := #statProcessValues.jogBackward;
+	            #instSinaPos.Jog2 := #statProcessValues.jogForward;
+	            #instSinaPos.FlyRef := #controlNode.commandConfiguration.flyingHoming;
+	            #instSinaPos.AckError := #statProcessValues.resetAxis;
+	            #instSinaPos.Position := #controlNode.commandConfiguration.position;
+	            #instSinaPos.Velocity := #controlNode.commandConfiguration.speed;
+	            #instSinaPos.OverV := #controlNode.commandConfiguration.overrideSpeed;
+	            #instSinaPos.OverAcc := #controlNode.commandConfiguration.overrideAcceleration;
+	            #instSinaPos.OverDec := #controlNode.commandConfiguration.overrideDeceleration;
+	            #instSinaPos.ExecuteMode := #statProcessValues.startMovement;
+	            #instSinaPos.ConfigEPos := #statConfigAxis;
+	            
+	            // Instance of SinaSpeed
+	            #instSinaPos();
+	        END_IF;
+	    END_REGION SinaPos block call
+	    //Copying automatic mode input to the interface
+	    
+	    
+	END_REGION PROCESS LOGIC 
+	
+	REGION Setting previous reset value for edge detection
+	    //Inputs from FB
+	    #statPreviousInputs.posAbsolute := #controlNode.commands.posAbsolute;
+	    #statPreviousInputs.posRelative := #controlNode.commands.posRelative;
+	    #statPreviousInputs.moveVelocity := #controlNode.commands.moveVelocity;
+	    #statPreviousInputs.referencing := #controlNode.commands.referencing;
+	    #statPreviousInputs.homing := #controlNode.commands.homing;
+	    #statPreviousInputs.posTraversing := #controlNode.commands.posTraversing;
+	    #statPreviousInputs.#intermediateStop := #controlNode.commands.intermediateStop;
+	    #statPreviousInputs.stop := #controlNode.commands.stop;
+	    #statPreviousInputs.reset := #controlNode.commands.reset;
+	    #statPreviousInputs.resetAxis := #controlNode.commands.resetAxis;
+	    //Inputs from interface
+	    
+	    #statPreviousInterface.posAbsolute := #moduleInterface.commands.posAbsolute;
+	    #statPreviousInterface.posRelative := #moduleInterface.commands.posRelative;
+	    #statPreviousInterface.moveVelocity := #moduleInterface.commands.moveVelocity;
+	    #statPreviousInterface.referencing := #moduleInterface.commands.referencing;
+	    #statPreviousInterface.homing := #moduleInterface.commands.homing;
+	    #statPreviousInterface.posTraversing := #moduleInterface.commands.posTraversing;
+	    #statPreviousInterface.intermediateStop := #moduleInterface.commands.intermediateStop;
+	    #statPreviousInterface.stop := #moduleInterface.commands.stop;
+	    #statPreviousInterface.reset := #moduleInterface.commands.reset;
+	    #statPreviousInterface.resetAxis := #moduleInterface.commands.resetAxis;
+	    //EnableManualCmds edge detection must be after the interface part
+	    #statEnableManualCmdsPrevious := #enableManualCmds;
+	END_REGION Setting previous reset value for edge detection
+	
+	REGION Outputs mapping
+	    REGION Write Process data to module interface 
+	        
+	        //write actual data to monitoring from SinaPos instance
+	        #statProcessValues.enabled := #statProcessValues.enable;
+	        #statProcessValues.axisEnabled := #instSinaPos.AxisEnabled;
+	        #statProcessValues.reachedPosition := #instSinaPos.AxisPosOk;
+	        #statProcessValues.setpointFixed := #instSinaPos.AxisSpFixed;
+	        #statProcessValues.homed := #instSinaPos.AxisRef;
+	        #statProcessValues.axisWarn := #instSinaPos.AxisWarn;
+	        #statProcessValues.axisError := #instSinaPos.AxisError;
+	        #statProcessValues.Lockout := #instSinaPos.Lockout;
+	        #statProcessValues.actualSpeed := #instSinaPos.ActVelocity;
+	        #statProcessValues.actualPosition := #instSinaPos.ActPosition;
+	        #statProcessValues.actualMode := #instSinaPos.ActMode;
+	        #statProcessValues.ePosZsw1 := #instSinaPos.EPosZSW1;
+	        #statProcessValues.ePosZsw2 := #instSinaPos.EPosZSW2;
+	        #statProcessValues.actWarn := #instSinaPos.ActWarn;
+	        #statProcessValues.actFault := #instSinaPos.ActFault;
+	        //status setting
+	        IF #statReadWriteError AND #statProcessValues.enable THEN //SinaParas erorrs
+	            #statProcessValues.error := TRUE;
+	            #statProcessValues.status := #ERR_SINAMICS_DOWNLOAD_PARAMETERS;
+	        ELSIF #statProcessValues.enable THEN
+	            #statProcessValues.error := #instSinaPos.Error;
+	            #statProcessValues.status := #instSinaPos.Status;
+	        END_IF;
+	        
+	        IF NOT #statProcessValues.interlockGeneral AND NOT #statProcessValues.interlockJogForward AND NOT #statProcessValues.interlockJogBackward AND NOT #instSinaPos.Status.%X15 AND #statProcessValues.enable THEN
+	            #statProcessValues.status := #STATUS_ALL_INTERLOCKS_ACTIVE; //interlock
+	        END_IF;
+	        IF NOT #statProcessValues.interlockGeneral AND #statProcessValues.interlockJogForward AND #statProcessValues.#interlockJogBackward AND NOT #instSinaPos.Status.%X15 AND #statProcessValues.enable THEN
+	            #statProcessValues.status := #STATUS_INTERLOCK_GENERAL_ACTIVE; //interlock
+	        END_IF;
+	        IF #statProcessValues.#interlockGeneral AND NOT #statProcessValues.interlockJogForward AND #statProcessValues.#interlockJogBackward AND NOT #instSinaPos.Status.%X15 AND #statProcessValues.enable THEN
+	            #statProcessValues.status := #STATUS_INTERLOCK_JOG_FORWARD_ACTIVE; //interlock
+	        END_IF;
+	        IF #statProcessValues.#interlockGeneral AND #statProcessValues.interlockJogForward AND NOT #statProcessValues.#interlockJogBackward AND NOT #instSinaPos.Status.%X15 AND #statProcessValues.enable THEN
+	            #statProcessValues.status := #STATUS_INTERLOCK_JOG_BACKWARD_ACTIVE; //interlock
+	        END_IF;
+	        IF NOT #statProcessValues.#interlockGeneral AND #statProcessValues.interlockJogForward AND NOT #statProcessValues.#interlockJogBackward AND NOT #instSinaPos.Status.%X15 AND #statProcessValues.enable THEN
+	            #statProcessValues.status := #STATUS_INTERLOCK_GENERAL_AND_BACKWARD_ACTIVE; //interlock
+	        END_IF;
+	        IF NOT #statProcessValues.#interlockGeneral AND NOT #statProcessValues.interlockJogForward AND #statProcessValues.#interlockJogBackward AND NOT #instSinaPos.Status.%X15 AND #statProcessValues.enable THEN
+	            #statProcessValues.status := #STATUS_INTERLOCK_GENERAL_AND_FORWARD_ACTIVE; //interlock
+	        END_IF;
+	        IF #statProcessValues.#interlockGeneral AND NOT #statProcessValues.interlockJogForward AND NOT #statProcessValues.#interlockJogBackward AND NOT #instSinaPos.Status.%X15 AND #statProcessValues.enable THEN
+	            #statProcessValues.status := #STATUS_INTERLOCK_JOG_BACKWARD_AND_FORWARD_ACTIVE; //interlock
+	        END_IF;
+	        //Reseting interlock warning flag General Interlock
+	        IF #statProcessValues.#interlockGeneral AND NOT #instSinaPos.Status.%X15 AND #statProcessValues.enable THEN
+	            #statProcessValues.status := #instSinaPos.Status;
+	            #statProcessValues.interlockWarningGeneral := FALSE;
+	        END_IF;
+	        //Reseting interlock warning flag Jog Forward Interlock
+	        #statProcessValues.interlockWarningJogForward := #statProcessValues.interlockWarningJogForward AND NOT #statProcessValues.interlockJogForward AND (#statProcessValues.jogForward OR #moduleInterface.commands.jogForward);
+	        //Reseting interlock warning flag Jog Backward Interlock
+	        #statProcessValues.interlockWarningJogBackward := #statProcessValues.interlockWarningJogBackward AND NOT #statProcessValues.interlockJogBackward AND (#statProcessValues.jogBackward OR #moduleInterface.commands.jogBackward);
+	        
+	        
+	        //statProcess values write out to Interface Monitoring
+	        #moduleInterface.monitoring := #statProcessValues;
+	        
+	    END_REGION Write Process data to module interface
+	    REGION Write Process data to outputs
+	        // Copy outputs from LAxis_Ctrl to outputs from this block
+	        // (Not contained in the monitoring interface)
+	        #controlNode.monitoring.valid := NOT #statProcessValues.error AND #enable;
+	        #controlNode.monitoring.busy := (#statProcessValues.status <> #STATUS_NO_CALL);
+	        #controlNode.monitoring.error := #statProcessValues.error;
+	        #controlNode.monitoring.status := #statProcessValues.status;
+	        #controlNode.monitoring.actualSpeed := #statProcessValues.actualSpeed;
+	        #controlNode.monitoring.actualPosition := #statProcessValues.actualPosition;
+	        #controlNode.monitoring.axisEnabled := #instSinaPos.AxisEnabled;
+	    END_REGION Write Process data TO outputs
+	    ENO := TRUE;
+	END_REGION
+END_FUNCTION_BLOCK
+

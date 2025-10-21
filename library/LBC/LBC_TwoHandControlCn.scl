@@ -1,0 +1,385 @@
+﻿TYPE "LBC_typeTwoHandControlConfiguration"
+TITLE = LBC_typeTwoHandControlConfiguration
+{ Published := 'FALSE' }
+VERSION : 0.1
+//Module related configuration parameters
+   STRUCT
+      referenceDesignator { S7_SetPoint := 'True'} : WString[25] := WSTRING#'TwoHandCtrl';   // Device name or device ID
+      timeout { S7_SetPoint := 'True'} : Time := t#1s;   // Timeout for the discrepancy between the two inputs
+      disableAlarms { S7_SetPoint := 'True'} : Bool;   // Disable the alarms of the block
+   END_STRUCT;
+
+END_TYPE
+
+TYPE "LBC_typeTwoHandControlCommands"
+TITLE = LBC_typeTwoHandControlCommands
+{ Published := 'FALSE' }
+VERSION : 0.1
+//Module related manual commands from HMI
+   STRUCT
+      refreshConfiguration : Bool;   // Copy global configuration parameters into module interface for external systems
+      editConfiguration : Bool;   // Edit mode for configuration parameters in control system is active - copying into module interface is stopped
+      saveConfiguration : Bool;   // Save configuration parameters from module interface into to global configuration parameters after change
+      reset : Bool;   // Reinitaliasing the block
+   END_STRUCT;
+
+END_TYPE
+
+TYPE "LBC_typeTwoHandControlProcessValues"
+TITLE = LBC_typeTwoHandControlProcessValues
+{ Published := 'FALSE' }
+VERSION : 0.1
+//Module related monitoring information
+   STRUCT
+      enable { ExternalWritable := 'False'} : Bool;   // Enable functionality of FB
+      referenceDesignator { ExternalWritable := 'False'} : WString[154];   // Reference Designator for the module incl. its parent
+      firstInput { ExternalWritable := 'False'} : Bool;   // First input to verify
+      secondInput { ExternalWritable := 'False'} : Bool;   // Second input to verify
+      signal { ExternalWritable := 'False'} : Bool;   // Checked and verified signal state
+      timeout { ExternalWritable := 'False'} : Bool;   // Inputs not valid because of timeout
+      error { ExternalWritable := 'False'} : Bool;   // An error occurred while processing the FB
+      status { ExternalWritable := 'False'} : Word;   // 16#0000-16#7FFF: Status of the FB  16#8000-16#FFFF: Error identification
+   END_STRUCT;
+
+END_TYPE
+
+TYPE "LBC_typeTwoHandControlControlNodeCommands"
+TITLE = LBC_typeTwoHandControlControlNodeCommands
+{ Published := 'FALSE' }
+VERSION : 0.1
+//Control Node Wapper commands
+   STRUCT
+      reset { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool;   // Reinitialiazing the block
+   END_STRUCT;
+
+END_TYPE
+
+TYPE "LBC_typeTwoHandControlControlNodeMonitoring"
+TITLE = LBC_typeTwoHandControlControlNodeMonitoring
+{ Published := 'FALSE' }
+VERSION : 0.1
+//Control Node Wapper monitoring values
+   STRUCT
+      valid { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool;   // Valid set of output values available at the FB
+      busy { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool;   // Working and new output values can be expected
+      error { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool;   // An error occurred during the execution of the FB
+      status { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Word;   // 16#0000-16#7FFF: Status of the FB  16#8000-16#FFFF: Error identification
+      processValue { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool;   // Checked and verified signal state
+      timeout { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool;   // Signal is not valid because of timeout
+      risingEdge { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool;   // Rising edge of signal
+      fallingEdge { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool;   // Falling edge of signal
+   END_STRUCT;
+
+END_TYPE
+
+TYPE "LBC_typeTwoHandControlInterface"
+TITLE = LBC_typeTwoHandControlInterface
+{ Published := 'FALSE' }
+VERSION : 0.1
+//Module interface for external systems
+   STRUCT
+      commands { S7_SetPoint := 'False'} : "LBC_typeTwoHandControlCommands";   // Module related manual commands from HMI
+      monitoring { ExternalWritable := 'False'; S7_SetPoint := 'False'} : "LBC_typeTwoHandControlProcessValues";
+      configuration { S7_SetPoint := 'False'} : "LBC_typeTwoHandControlConfiguration";
+   END_STRUCT;
+
+END_TYPE
+
+TYPE "LBC_typeDiagnostics"
+TITLE = LBC_typeDiagnostic
+{ Published := 'FALSE' }
+VERSION : 0.1
+//Module related diagnostic information
+   STRUCT
+      status { ExternalWritable := 'False'} : Word;   // 16#0000-16#7FFF: Status of the FB  16#8000-16#FFFF: Error identification
+      subfunctionStatus { ExternalWritable := 'False'} : Word;   // Status or return value of called FB's, FCs, system blocks or other status information
+      stateNumber { ExternalWritable := 'False'} : DInt;   // State in the state machine of the block where the error occurred
+   END_STRUCT;
+
+END_TYPE
+
+TYPE "LBC_typeTwoHandControlControlNode"
+TITLE = LBC_typeTwoHandControlControlNode
+{ Published := 'FALSE' }
+VERSION : 0.1
+//Module related control node wrapper
+   STRUCT
+      commands { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'; S7_SetPoint := 'False'} : "LBC_typeTwoHandControlControlNodeCommands";   // Module related commands
+      monitoring { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'; S7_SetPoint := 'False'} : "LBC_typeTwoHandControlControlNodeMonitoring";   // Module related monitoring information
+   END_STRUCT;
+
+END_TYPE
+
+FUNCTION_BLOCK "LBC_TwoHandControlCn"
+TITLE = LBC_TwoHandControlCn
+{ S7_Optimized_Access := 'TRUE' ; Published := 'FALSE' }
+AUTHOR : Siemens_Digital_Industry
+FAMILY : LBC
+NAME : LBC_TwoHandControlCn
+//Supervises two inputs (e.g. two buttons), which must be activated together within a certain time to set the output to `TRUE`.
+   VAR_INPUT 
+      enable : Bool;   // Enable functionality of FB
+      parentReferenceDesignator { S7_HiddenAssignment := 'Hide'} : WString[128];   // Name of the parent module for composing the module name
+      firstInput : Bool;   // First input to verify
+      secondInput : Bool;   // Second input to verify
+   END_VAR
+
+   VAR_IN_OUT 
+      configuration : "LBC_typeTwoHandControlConfiguration";
+      moduleInterface : "LBC_typeTwoHandControlInterface";
+      controlNode : "LBC_typeTwoHandControlControlNode";
+   END_VAR
+
+   VAR 
+      statProcessValues { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'; S7_SetPoint := 'False'} : "LBC_typeTwoHandControlProcessValues";
+      statDiagnostics { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'; S7_SetPoint := 'False'} : "LBC_typeDiagnostics" := (#STATUS_NO_CALL, #STATUS_INPUTS_PRESENT_WITHIN_TIMEFRAME, ());
+      statEmptyDiagnostics { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'; S7_SetPoint := 'False'} : "LBC_typeDiagnostics";   // Empty diagnostic information
+      instTimeOut {InstructionName := 'IEC_TIMER'; LibVersion := '1.0'; ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'; S7_SetPoint := 'False'} : IEC_TIMER;   // Timer instance to check for timeout
+      statDisableAlarms { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool;   // Disable the alarms of the block
+      statEnablePrevious { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool;   // Previous value of 'enable' input
+      statResetPrevious { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool;   // Previous value of reset command
+      statErrorState { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Word := #STATUS_NO_CALL;   // Status word to store the last error state
+      statFirstCall { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool := TRUE;   // First call flag for reference designator initiialization
+      statProcessValuePrevious { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool;   // Memory bit for edge detection on process value (previous cycle)
+   END_VAR
+
+   VAR_TEMP 
+      tempSignalRisingEdge : Bool;   // rising edge of digital signal
+      tempSignalFallingEdge : Bool;   // falling edge of digital signal
+   END_VAR
+
+   VAR CONSTANT 
+      ZERO_TIME : Time := T#0s;   // Constant: Zero time
+      DEFAULT_TIMEOUT : Time := T#1S;   // Constant: Default setting for the timeout
+      STATUS_NO_ERROR_OCCURRED : Word := 16#0000;   // Status: No error occurred during execution
+      STATUS_NO_CALL : Word := 16#7000;   // Status: Function block is not enabled
+      STATUS_WAIT_FOR_INPUTS : Word := 16#7001;   // Status: Wait for input occurrence
+      STATUS_TIME_RUNNING_WAIT_FOR_SECOND_INPUTS : Word := 16#7002;   // Status: One input present, timer is running, wait for second input
+      STATUS_INPUTS_PRESENT_WITHIN_TIMEFRAME : Word := 16#0000;   // Status: Inputs present together in the defined time frame
+      STATUS_INPUT_TIMEOUT_OCCURRED : Word := 16#70FF;   // Status: TIMEOUT, Inputs don't come together in the defined time
+      ERR_INPUTS_TRUE_WHILE_ENABLING : Word := 16#8001;   // Error: Both inputs are TRUE while enabling the block
+      ERR_CONFIGURATION_TIMEOUT_TIME_NEGATIVE : Word := 16#8201;   // Error: Configuration parameter timeout control time is negative which is not accepted
+   END_VAR
+
+
+BEGIN
+	REGION BLOCK INFO HEADER
+	    //===============================================================================
+	    // Siemens / (c)Copyright 2020-2024
+	    //-------------------------------------------------------------------------------
+	    // Title:            LBC_TwoHandControlCn
+	    // Comment/Function: Supervises two inputs (e.g. two buttons), which must be activated together within a certain time to set the output to `TRUE`.
+	    // Library/Family:   LBC - Library of Basic Control modules
+	    // Author:           Siemens Digital Industries
+	    // Tested with:      S7-PLCSIM Advanced 6.0
+	    // Engineering:      TIA Portal V19
+	    // Restrictions:     ENO mechanism is not used - forced to TRUE.
+	    // Requirements:     PLC (S7-1200 / S7-1500)
+	    //-------------------------------------------------------------------------------
+	    // Change log table:
+	    // Version  | Date       | Expert in charge        | Changes applied
+	    //----------|------------|-------------------------|-----------------------------
+	    // 03.00.00 | 16.09.2024 | SIMATIC Systems Support | New block for replacing old Control Node Wrapper
+	    //===============================================================================
+	END_REGION BLOCK INFO HEADER
+	
+	REGION DESCRIPTION
+	(/*
+	Supervises two inputs (e.g. two buttons), which must be activated together within a certain time to set the output to `TRUE`.
+	It also sets an output `timeout`, if the time has expired and there is just one of the inputs present.
+	Rising and falling edge of the "signal" output is detected as well.
+	
+	For safety ensurance, while enabling or resetting the block, it is checked if both inputs are `TRUE` and goes into the `ERR_INPUT_TRUE_WHILE_ENABLING` error state if so.
+	To solve this error it is needed to set both inputs to false.
+	*/)
+	END_REGION DESCRIPTION
+	
+	REGION PROCESS INPUT SIGNALS
+	    // Creating the complete name during the first call of the FB
+	    IF #statFirstCall THEN
+	        // Mergeing parent- and self- reference designator if parent is present
+	        IF (#parentReferenceDesignator <> WString#'') THEN
+	            #statProcessValues.referenceDesignator := CONCAT(IN1 := #parentReferenceDesignator, IN2 := wstring#'.', IN3 := #configuration.referenceDesignator);
+	        ELSE
+	            #statProcessValues.referenceDesignator := #configuration.referenceDesignator;
+	        END_IF;
+	        #statFirstCall := FALSE;
+	    END_IF;
+	    // Assign and initialize internal variables
+	    #statProcessValues.enable := #enable;
+	    #statProcessValues.firstInput := #firstInput;
+	    #statProcessValues.secondInput := #secondInput;
+	    #statProcessValues.signal := FALSE;
+	    
+	    #tempSignalRisingEdge := FALSE;
+	    #tempSignalFallingEdge := FALSE;
+	    // Copy configuration to static for usage in supervision
+	    #statDisableAlarms := #configuration.disableAlarms;
+	END_REGION PROCESS INPUT SIGNALS
+	
+	REGION PARAMETER CHECK
+	    // Check parameter if block is enabled
+	    IF #statProcessValues.enable THEN
+	        IF #configuration.timeout < #ZERO_TIME THEN
+	            #statErrorState := #statDiagnostics.status := #ERR_CONFIGURATION_TIMEOUT_TIME_NEGATIVE;
+	
+	        END_IF;
+	    END_IF;
+	END_REGION PARAMETER CHECK
+	
+	REGION RESET
+	    // Restarting FB
+	    IF (#controlNode.commands.reset OR #moduleInterface.commands.reset) AND NOT #statResetPrevious THEN
+	        #statProcessValues.enable := FALSE;
+	    ELSIF #moduleInterface.commands.reset AND #statResetPrevious THEN
+	        // If the reset came from an HMI deactivates the interface #reset command
+	        #moduleInterface.commands.reset := FALSE;
+	    ELSE
+	        //Normal operation
+	        ;
+	    END_IF;
+	    // setting previous reset valu for edge detection
+	    #statResetPrevious := (#controlNode.commands.reset OR #moduleInterface.commands.reset);
+	END_REGION RESET
+	
+	REGION ENABLING/DISABLING
+	    IF #statProcessValues.enable AND NOT #statEnablePrevious THEN
+	        // Copy configuration to static for usage in associated value of supervision
+	        // Mergeing parent- and self- reference designator if parent is present
+	        IF (#parentReferenceDesignator <> WString#'') THEN
+	            #statProcessValues.referenceDesignator := CONCAT(IN1 := #parentReferenceDesignator, IN2 := wstring#'.', IN3 := #configuration.referenceDesignator);
+	        ELSE
+	            #statProcessValues.referenceDesignator := #configuration.referenceDesignator;
+	        END_IF;    
+	        // Initialize diagnostic informations
+	        #statDiagnostics := #statEmptyDiagnostics;
+	        
+	        // Check if both inputs are already pressed in the enabling for safety
+	        IF #firstInput AND #secondInput THEN
+	            #statErrorState := #statDiagnostics.status := #ERR_INPUTS_TRUE_WHILE_ENABLING;
+	        ELSE
+	            //Clear alarm message
+	            #statDiagnostics.status := #STATUS_WAIT_FOR_INPUTS;
+	            #statErrorState := #STATUS_NO_ERROR_OCCURRED;
+	        END_IF;
+	        
+	        // Initializes moduleInterface configuration with process configuration
+	        #moduleInterface.configuration := #configuration;
+	    END_IF;
+	    #statEnablePrevious := #statProcessValues.enable;
+	END_REGION ENABLING/DISABLING
+	
+	REGION PROCESS LOGIC
+	    // Clear values if FB is not enabled
+	    IF NOT #statProcessValues.enable THEN
+	        #statDiagnostics.status := #STATUS_NO_CALL;
+	        #statProcessValues.timeout := FALSE;
+	        #statProcessValuePrevious := FALSE;
+	        
+	        // Don't execute if there is an error within the configuration 
+	    ELSIF NOT #statDiagnostics.status.%X15 THEN
+	        // Check if both inputs are TRUE and no timeout occurred
+	        IF #statProcessValues.firstInput AND #statProcessValues.secondInput AND NOT #statProcessValues.timeout THEN
+	            // Write output value
+	            #statProcessValues.signal := TRUE;
+	            #statDiagnostics.status := #STATUS_INPUTS_PRESENT_WITHIN_TIMEFRAME;
+	            
+	            // If both inputs are FALSE
+	        ELSIF NOT #statProcessValues.firstInput AND NOT #statProcessValues.secondInput THEN
+	            // Write output value
+	            #statProcessValues.signal := FALSE;
+	            // Reset timer
+	            #instTimeOut.TON(IN := FALSE,
+	                             PT := #configuration.timeout,
+	                             Q => #statProcessValues.timeout);
+	            #statDiagnostics.status := #STATUS_WAIT_FOR_INPUTS;
+	            
+	            // If timeout occurred
+	        ELSIF #statProcessValues.timeout THEN
+	            // Write output value
+	            #statProcessValues.signal := FALSE;
+	            #statProcessValuePrevious := FALSE;
+	            #statDiagnostics.status := #STATUS_INPUT_TIMEOUT_OCCURRED;
+	            
+	            // If just one of both inputs is TRUE start timeout
+	        ELSIF #statProcessValues.firstInput XOR #statProcessValues.secondInput THEN
+	            // Timeout delay of signal is greater than ZERO, use input value
+	            IF #configuration.timeout > #ZERO_TIME THEN
+	                #instTimeOut.TON(IN := TRUE,
+	                                 PT := #configuration.timeout,
+	                                 Q => #statProcessValues.timeout);
+	            ELSE
+	                // Delay Time is ZERO or less, use default time out
+	                #instTimeOut.TON(IN := TRUE,
+	                                 PT := #DEFAULT_TIMEOUT,
+	                                 Q => #statProcessValues.timeout);
+	            END_IF;
+	            
+	            #statDiagnostics.status := #STATUS_TIME_RUNNING_WAIT_FOR_SECOND_INPUTS;
+	        END_IF;
+	        
+	        // Generating and set rising and falling edge for one cycle
+	        #tempSignalRisingEdge := #statProcessValues.signal AND NOT #statProcessValuePrevious;
+	        #tempSignalFallingEdge := NOT #statProcessValues.signal AND #statProcessValuePrevious;
+	        
+	        // In the error state ERR_INPUTS_TRUE_WHILE_ENABLING, reset the error if both inputs are set to false
+	    ELSIF #statDiagnostics.status = #ERR_INPUTS_TRUE_WHILE_ENABLING AND NOT (#firstInput OR #secondInput) THEN
+	        #statDiagnostics.status := #STATUS_WAIT_FOR_INPUTS;
+	    END_IF;
+	    
+	    // Store value to previous memory bit
+	    #statProcessValuePrevious := #statProcessValues.signal;
+	END_REGION PROCESS LOGIC
+	
+	REGION CONFIGURATION HANDLING
+	    // Refresh module interface configuration with process configuration
+	    IF #moduleInterface.commands.refreshConfiguration AND NOT #moduleInterface.commands.editConfiguration THEN
+	        #moduleInterface.configuration := #configuration;
+	    END_IF;
+	    #moduleInterface.commands.refreshConfiguration := FALSE;
+	    
+	    // Save module interface configuration to process configuration
+	    IF #moduleInterface.commands.saveConfiguration AND #moduleInterface.commands.editConfiguration THEN
+	        #configuration := #moduleInterface.configuration;
+	        // Initialize diagnostic informations
+	        #statDiagnostics := #statEmptyDiagnostics;
+	        #statDiagnostics.status := #STATUS_NO_CALL;
+	        #statErrorState := #STATUS_NO_ERROR_OCCURRED;
+	        // Mergeing parent- and self- reference designator if parent is present
+	        IF (#parentReferenceDesignator <> WString#'') THEN
+	            #statProcessValues.referenceDesignator := CONCAT(IN1 := #parentReferenceDesignator, IN2 := wstring#'.', IN3 := #configuration.referenceDesignator);
+	        ELSE
+	            #statProcessValues.referenceDesignator := #configuration.referenceDesignator;
+	        END_IF;
+	        #moduleInterface.commands.saveConfiguration := FALSE;
+	    END_IF;
+	END_REGION CONFIGURATION HANDLING
+	
+	REGION PROCESS OUTPUT SIGNALS
+	    REGION Write Process data to module interface
+	        //Refresh the error bit and status word 
+	        #statProcessValues.error := #statDiagnostics.status.%X15;
+	        #statProcessValues.status := #statDiagnostics.status;
+	        //Write the process data to module interface
+	        #moduleInterface.monitoring := #statProcessValues;
+	    END_REGION Write Process data to module interface
+	    
+	    REGION Write work data to interface and outputs    
+	        // Write application specific static values to outputs
+	        #controlNode.monitoring.processValue := #statProcessValues.signal;
+	        #controlNode.monitoring.timeout := #statProcessValues.timeout;
+	        #controlNode.monitoring.risingEdge := #tempSignalRisingEdge;
+	        #controlNode.monitoring.fallingEdge := #tempSignalFallingEdge;
+	        
+	        // Function status
+	        #controlNode.monitoring.valid := NOT #statProcessValues.error AND #statProcessValues.enable;
+	        #controlNode.monitoring.busy := NOT #statProcessValues.error AND #statProcessValues.enable;
+	        #controlNode.monitoring.error := #statDiagnostics.status.%X15;
+	        #controlNode.monitoring.status := #statDiagnostics.status;
+	        // ENO mechanism disabled, ENO - forced to TRUE
+	        ENO := TRUE;
+	    END_REGION Write work data to interface and outputs    
+	END_REGION PROCESS OUTPUT SIGNALS
+	
+END_FUNCTION_BLOCK
+
