@@ -133,7 +133,7 @@ python -m pip install -r Builder/requirements.txt
 
 ```powershell
 # 进入项目目录
-cd C:\Users\DHY\Documents\Code2Doce
+cd <项目根目录>
 
 # 安装Python依赖
 python -m pip install requests Pillow
@@ -294,8 +294,8 @@ npm install -g @mermaid-js/mermaid-cli
 # 验证安装
 mmdc --version
 
-# 如果仍无法找到，设置环境变量
-$env:MERMAID_BIN="C:\Users\YourName\AppData\Roaming\npm\mmdc.cmd"
+# 如果仍无法找到,设置环境变量
+$env:MERMAID_BIN="<npm全局安装路径>\mmdc.cmd"
 ```
 
 ### 问题5：表格超出页面宽度
@@ -342,7 +342,7 @@ FileNotFoundError: [WinError 3] 系统找不到指定的路径
 **解决方案**：
 ```powershell
 # 确保在项目根目录
-cd C:\Users\DHY\Documents\Code2Doce
+cd <项目根目录>
 
 # Windows PowerShell中使用反斜杠或点斜杠
 python .\Builder\render-mermaid.py
@@ -495,7 +495,7 @@ sequenceDiagram
 
 展示西门子PLC的SCL代码：
 
-```scl
+```C#
 TYPE "LAF_typeSequenceCommands"
 STRUCT
     setAutomaticMode : Bool;   // Set to Automatic Mode
