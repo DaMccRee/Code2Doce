@@ -70,9 +70,9 @@ Code2Doce/
 
 | 软件 | 版本要求 | 用途 | 安装方法 |
 |------|---------|------|----------|
-| **Pandoc** | 2.0+ | 文档转换核心引擎 | `choco install pandoc` 或 [官网下载](https://pandoc.org/) |
-| **MiKTeX** | 最新版 | 提供XeLaTeX引擎 | `choco install miktex` 或 [官网下载](https://miktex.org/) |
-| **Python** | 3.6+ | 运行渲染脚本 | `choco install python` 或 [官网下载](https://python.org/) |
+| **Pandoc** | 2.0+ | 文档转换核心引擎 | `winget install JohnMacFarlane.Pandoc` 或 [官网下载](https://pandoc.org/) |
+| **MiKTeX** | 最新版 | 提供XeLaTeX引擎 | `winget install MiKTeX.MiKTeX` 或 [官网下载](https://miktex.org/) |
+| **Python** | 3.6+ | 运行渲染脚本 | `winget install Python.Python.3.12` 或 [官网下载](https://python.org/) |
 
 > **🎉 重要更新**: 现在使用 **纯 Python 实现**渲染 Mermaid,**无需安装 Node.js 和 mermaid-cli**!
 
