@@ -73,22 +73,26 @@ Code2Doce/
 | **Pandoc** | 2.0+ | 文档转换核心引擎 | `choco install pandoc` 或 [官网下载](https://pandoc.org/) |
 | **MiKTeX** | 最新版 | 提供XeLaTeX引擎 | `choco install miktex` 或 [官网下载](https://miktex.org/) |
 | **Python** | 3.6+ | 运行渲染脚本 | `choco install python` 或 [官网下载](https://python.org/) |
-| **Node.js** | 14+ | Mermaid CLI依赖 | `choco install nodejs` 或 [官网下载](https://nodejs.org/) |
-| **Mermaid CLI** | 最新版 | 渲染Mermaid图表 | `npm install -g @mermaid-js/mermaid-cli` |
+
+> **🎉 重要更新**: 现在使用 **纯 Python 实现**渲染 Mermaid,**无需安装 Node.js 和 mermaid-cli**!
 
 ### Python依赖包
 
 运行渲染脚本需要以下Python包：
 
 ```bash
-# 自动安装（推荐）
-python -m pip install requests Pillow
+# 方法1: 使用 requirements.txt (推荐)
+pip install -r Builder/requirements.txt
 
-# 或使用requirements.txt（如果项目提供）
-python -m pip install -r Builder/requirements.txt
+# 方法2: 手动安装
+pip install playwright requests Pillow
+
+# 安装完成后，下载 Chromium 浏览器 (仅需一次)
+playwright install chromium
 ```
 
 **依赖说明**：
+- `playwright`：用于在无头浏览器中渲染 Mermaid 图表
 - `requests`：用于下载网络图片
 - `Pillow`：用于图片格式转换和处理
 
@@ -136,7 +140,10 @@ python -m pip install -r Builder/requirements.txt
 cd <项目根目录>
 
 # 安装Python依赖
-python -m pip install requests Pillow
+pip install -r Builder/requirements.txt
+
+# 安装 Chromium 浏览器 (仅需一次)
+playwright install chromium
 ```
 
 #### 步骤3：渲染Mermaid和下载网络图片
@@ -144,21 +151,20 @@ python -m pip install requests Pillow
 **⚠️ 重要**：在生成PDF之前，必须先运行此脚本！
 
 ```powershell
-# 使用Python直接运行
+# 使用Python运行渲染脚本
 python .\Builder\render-mermaid.py --root-dir "." --img-dir ".\Builder\img" --scale 2
-
-# 或使用Windows批处理包装器
-.\Builder\render-mermaid.cmd --root-dir "." --img-dir ".\Builder\img" --scale 2
 ```
 
 **参数说明**：
+
 - `--root-dir`：要扫描的根目录（默认：当前目录）
 - `--img-dir`：图片保存目录（默认：`./Builder/img`）
 - `--scale`：Mermaid图表缩放倍数（默认：2.0，推荐值：1.5-3.0）
 
 **脚本功能**：
+
 1. 扫描所有Markdown文件中的Mermaid代码块
-2. 将每个Mermaid图表渲染为PNG图片
+2. 在无头浏览器中渲染每个Mermaid图表为PNG图片
 3. 自动在代码块后插入图片引用
 4. 检测并下载文档中的网络图片
 5. 将网络图片转换为PNG并更新链接
@@ -277,25 +283,33 @@ $env:HTTPS_PROXY="http://proxy.example.com:8080"
 python .\Builder\render-mermaid.py
 ```
 
-### 问题4：Mermaid CLI未找到
+### 问题4：Playwright 未安装或浏览器未下载
 
 **错误信息**：
-```
-Warning: No mermaid renderer found. Mermaid blocks will be skipped.
+
+```text
+Failed to initialize browser: Executable doesn't exist
 ```
 
-**原因**：未安装Mermaid CLI或未添加到PATH
+或
+
+```text
+ModuleNotFoundError: No module named 'playwright'
+```
+
+**原因**：未安装 Playwright 或未下载 Chromium 浏览器
 
 **解决方案**：
+
 ```powershell
-# 安装Mermaid CLI
-npm install -g @mermaid-js/mermaid-cli
+# 安装 Playwright
+pip install playwright
+
+# 下载 Chromium 浏览器
+playwright install chromium
 
 # 验证安装
-mmdc --version
-
-# 如果仍无法找到,设置环境变量
-$env:MERMAID_BIN="<npm全局安装路径>\mmdc.cmd"
+python -c "from playwright.sync_api import sync_playwright; print('Playwright OK')"
 ```
 
 ### 问题5：表格超出页面宽度
@@ -372,16 +386,148 @@ python -m pip install --upgrade pip
 
 ## 🎨 高级用法
 
-### 自定义缩放比例
+### 自定义渲染倍率
 
-调整Mermaid图表的清晰度和大小：
+Mermaid图表的渲染倍率直接影响生成PNG图片的质量和文件大小。您可以根据实际需求灵活调整。
+
+#### 📊 倍率对比表
+
+| 倍率 | 质量 | 文件大小 | 适用场景 | 推荐度 |
+|------|------|---------|---------|--------|
+| **1.0x** | 标准 | 最小 | 网页预览、快速草稿 | ⭐⭐⭐ |
+| **2.0x** | 清晰 | 适中 | **日常文档、PDF输出** | ⭐⭐⭐⭐⭐ |
+| **3.0x** | 高清 | 较大 | 专业文档、演示文稿 | ⭐⭐⭐⭐ |
+| **4.0x** | 超高清 | 大 | 印刷出版、超大屏幕 | ⭐⭐⭐ |
+
+> 💡 **推荐设置**：默认的 `2.0x` 倍率在质量和文件大小之间取得了良好平衡，适合大多数场景。
+
+#### 🎯 三种调节方式
+
+**方式 1：命令行参数（推荐）**
+
+最直观的方式，直接在命令行指定倍率：
 
 ```powershell
-# 生成更高清的图片（适合打印）
-python .\Builder\render-mermaid.py --scale 3
+# 使用默认倍率（2.0x）
+python .\Builder\render-mermaid.py
 
-# 生成更小的图片（适合网页）
+# 使用高清倍率（3.0x）- 适合专业文档
+python .\Builder\render-mermaid.py --scale 3.0
+
+# 使用超高清倍率（4.0x）- 适合印刷
+python .\Builder\render-mermaid.py --scale 4.0
+
+# 使用标准倍率（1.0x）- 适合快速预览
+python .\Builder\render-mermaid.py --scale 1.0
+
+# 使用自定义倍率（2.5x）- 精细调节
+python .\Builder\render-mermaid.py --scale 2.5
+```
+
+**方式 2：环境变量**
+
+适合批处理或CI/CD环境，无需修改命令：
+
+```powershell
+# Windows PowerShell
+$env:MERMAID_PNG_SCALE="3.0"
+python .\Builder\render-mermaid.py
+
+# 临时设置（仅当前会话有效）
+$env:MERMAID_PNG_SCALE="4.0"; python .\Builder\render-mermaid.py
+
+# 永久设置（需要管理员权限）
+[System.Environment]::SetEnvironmentVariable('MERMAID_PNG_SCALE', '3.0', 'User')
+```
+
+```bash
+# Linux/Mac
+export MERMAID_PNG_SCALE=3.0
+python ./Builder/render-mermaid.py
+
+# 或单行命令
+MERMAID_PNG_SCALE=3.0 python ./Builder/render-mermaid.py
+```
+
+**方式 3：修改默认值（不推荐）**
+
+如果您总是使用特定倍率，可以修改脚本中的默认值：
+
+编辑 `Builder/render-mermaid.py`，找到以下行并修改默认值：
+
+```python
+parser.add_argument('--scale', type=float, default=2.0,  # 修改这里的 2.0
+                    help='Scale factor for Mermaid diagrams')
+```
+
+#### 🔍 如何选择合适的倍率？
+
+**根据输出格式选择**：
+
+```powershell
+# PDF文档（推荐 2.0-3.0x）
+python .\Builder\render-mermaid.py --scale 2.5
+
+# 网页/HTML（推荐 1.5-2.0x）
 python .\Builder\render-mermaid.py --scale 1.5
+
+# 印刷品/海报（推荐 3.0-4.0x）
+python .\Builder\render-mermaid.py --scale 4.0
+
+# 快速预览/草稿（推荐 1.0x）
+python .\Builder\render-mermaid.py --scale 1.0
+```
+
+**根据图表复杂度选择**：
+
+```powershell
+# 简单流程图（2.0x足够）
+python .\Builder\render-mermaid.py --scale 2.0
+
+# 复杂时序图或类图（建议 3.0x）
+python .\Builder\render-mermaid.py --scale 3.0
+
+# 包含大量文字的图表（建议 3.0-4.0x）
+python .\Builder\render-mermaid.py --scale 3.5
+```
+
+#### ⚡ 性能考虑
+
+倍率越高，渲染时间和文件大小都会增加：
+
+| 倍率 | 相对渲染时间 | 相对文件大小 | 内存占用 |
+|------|------------|------------|---------|
+| 1.0x | 1x (基准) | 1x (基准) | 低 |
+| 2.0x | ~1.2x | ~4x | 中 |
+| 3.0x | ~1.5x | ~9x | 中高 |
+| 4.0x | ~2x | ~16x | 高 |
+
+> ⚠️ **注意**：倍率翻倍时，文件大小会增加约4倍（因为图片是二维的）。
+
+#### 💾 批量重新渲染
+
+如果需要更改已有图表的倍率，需要删除旧图片后重新渲染：
+
+```powershell
+# 1. 备份现有图片（可选）
+Copy-Item .\Builder\img .\Builder\img_backup -Recurse
+
+# 2. 删除旧的Mermaid图片
+Remove-Item .\Builder\img\mermaid-*.png
+
+# 3. 使用新倍率重新渲染
+python .\Builder\render-mermaid.py --scale 3.0
+
+# 4. 如果满意，删除备份
+Remove-Item .\Builder\img_backup -Recurse
+```
+
+#### 📝 查看帮助信息
+
+查看完整的参数说明和使用示例：
+
+```powershell
+python .\Builder\render-mermaid.py --help
 ```
 
 ### 自定义图片目录
@@ -468,6 +614,9 @@ graph TD
     D --> B
 ```
 
+![mermaid-1](./Builder/img/mermaid-93757d7d8c2bae3ca111a55c89cdfdfd.png)
+
+
 ![mermaid-1](./Builder/img/mermaid-6d0f6eed8ac229e324616507afc19eb0.png)
 
 
@@ -487,6 +636,9 @@ sequenceDiagram
     数据库-->>系统: 返回结果
     系统-->>用户: 显示结果
 ```
+
+![mermaid-2](./Builder/img/mermaid-ae9b2c6088cf820d7c66b1530b59b51b.png)
+
 
 ![mermaid-2](./Builder/img/mermaid-9dc1bb61ca4d7e0d361f2379290e3baf.png)
 

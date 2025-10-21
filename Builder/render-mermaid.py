@@ -1,29 +1,47 @@
-#!/usr/bin/env python3
+ #!/usr/bin/env python3
 """
 Mermaid图表渲染和网络图片下载脚本
 
 此脚本将：
-1. 扫描Markdown文件中的Mermaid代码块，渲染为PNG图片
+1. 扫描Markdown文件中的Mermaid代码块，渲染为PNG图片（使用纯Python实现，无需Node.js）
 2. 下载Markdown文件中的网络图片，转换为PNG格式并保存到img目录
 3. 更新Markdown文件中的图片链接为本地路径
 
 使用方法:
     python render-mermaid.py [--root-dir DIR] [--img-dir DIR] [--scale SCALE]
+    
+    参数说明：
+    --root-dir: 扫描Markdown文件的根目录（默认：当前目录）
+    --img-dir:  保存图片的目录（默认：./Builder/img）
+    --scale:    Mermaid图表渲染倍率（默认：2.0，建议范围：1.0-4.0）
+                倍率越高图片质量越好，但文件也越大
+                - 1.0: 标准分辨率（最小文件）
+                - 2.0: 2倍分辨率（推荐，清晰且文件适中）
+                - 3.0: 3倍分辨率（高清）
+                - 4.0: 4倍分辨率（超高清，文件较大）
+    
+    示例：
+    python render-mermaid.py --scale 3.0
+    python render-mermaid.py --root-dir ./docs --img-dir ./docs/images --scale 2.5
+    
+首次运行需要安装依赖:
+    pip install playwright requests Pillow
+    playwright install chromium
 """
 
 import argparse
 import hashlib
 import os
 import re
-import subprocess
 import sys
-import tempfile
 import urllib.parse
 from pathlib import Path
-from typing import List, Tuple, Optional
+from typing import Optional
 import requests
 from PIL import Image
 import io
+import asyncio
+from playwright.async_api import async_playwright
 
 
 class MermaidRenderer:
@@ -31,7 +49,8 @@ class MermaidRenderer:
         self.root_dir = Path(root_dir).resolve()
         self.img_dir = Path(img_dir).resolve()
         self.scale = scale
-        self.mermaid_bin = self._find_mermaid_bin()
+        self.playwright_browser = None
+        self.browser_context = None
         
         # 确保图片目录存在
         self.img_dir.mkdir(parents=True, exist_ok=True)
@@ -39,105 +58,118 @@ class MermaidRenderer:
         # 支持的网络图片格式
         self.supported_formats = {'.jpg', '.jpeg', '.png', '.gif', '.bmp', '.webp', '.svg'}
         
-    def _find_mermaid_bin(self) -> Optional[str]:
-        """查找Mermaid二进制文件"""
-        # 检查环境变量
-        mermaid_bin = os.environ.get('MERMAID_BIN')
-        if mermaid_bin and Path(mermaid_bin).exists():
-            print(f"Found mermaid from environment: {mermaid_bin}")
-            return mermaid_bin
-            
-        # 可能的wrapper位置
-        script_dir = Path(__file__).parent
-        possible_wrappers = [
-            script_dir / 'mermaid-wrapper.cmd',
-            self.root_dir / 'mermaid-wrapper.cmd',
-            Path.cwd() / 'mermaid-wrapper.cmd'
-        ]
-        
-        for wrapper in possible_wrappers:
-            if wrapper.exists():
-                print(f"Found mermaid wrapper at: {wrapper}")
-                return str(wrapper)
-                
-        # 尝试使用PATH中的mmdc (Windows下需要加.cmd扩展名)
-        mmdc_commands = ['mmdc', 'mmdc.cmd'] if sys.platform == 'win32' else ['mmdc']
-        
-        for cmd in mmdc_commands:
+        print("Using Python-based Mermaid renderer (Playwright)")
+    
+    async def _init_browser(self):
+        """初始化浏览器"""
+        if self.playwright_browser is None:
             try:
-                result = subprocess.run([cmd, '--version'], 
-                                      capture_output=True, text=True, timeout=10,
-                                      shell=True if sys.platform == 'win32' else False)
-                if result.returncode == 0:
-                    print(f"Using {cmd} from PATH (version: {result.stdout.strip()})")
-                    return cmd
-            except (subprocess.TimeoutExpired, FileNotFoundError) as e:
-                print(f"Debug: Failed to find {cmd}: {e}")
-                continue
-            
-        print("Warning: No mermaid renderer found. Mermaid blocks will be skipped.")
-        print("Please install mermaid-cli: npm install -g @mermaid-js/mermaid-cli")
-        return None
+                from playwright.async_api import async_playwright
+                self.playwright = await async_playwright().start()
+                self.playwright_browser = await self.playwright.chromium.launch(headless=True)
+                self.browser_context = await self.playwright_browser.new_context(
+                    viewport={'width': 1920, 'height': 1080},
+                    device_scale_factor=self.scale
+                )
+                print("✓ Browser initialized successfully")
+            except Exception as e:
+                print(f"✗ Failed to initialize browser: {e}")
+                print("Please install Playwright: pip install playwright && playwright install chromium")
+                raise
+    
+    async def _close_browser(self):
+        """关闭浏览器"""
+        if self.browser_context:
+            await self.browser_context.close()
+        if self.playwright_browser:
+            await self.playwright_browser.close()
+        if hasattr(self, 'playwright'):
+            await self.playwright.stop()
     
     def _compute_hash(self, content: str, file_path: str) -> str:
         """计算内容的MD5哈希值"""
         combined = f"{content}|{file_path}"
         return hashlib.md5(combined.encode('utf-8')).hexdigest().lower()
     
-    def _render_mermaid_diagram(self, diagram: str, output_path: Path, block_num: int) -> bool:
-        """渲染Mermaid图表为PNG"""
-        if not self.mermaid_bin:
-            return False
-        
+    async def _render_mermaid_diagram(self, diagram: str, output_path: Path, block_num: int) -> bool:
+        """渲染Mermaid图表为PNG（使用Playwright）"""
         # 如果图片已存在，跳过渲染
         if output_path.exists():
             print(f"✓ Mermaid block #{block_num}: PNG already exists, skipping render")
             return True
-            
-        # 创建临时mmd文件
-        with tempfile.NamedTemporaryFile(mode='w', suffix='.mmd', delete=False, encoding='utf-8') as f:
-            f.write(diagram)
-            temp_mmd = f.name
-            
+        
         try:
-            # 调用mermaid-cli渲染
-            cmd = [self.mermaid_bin, '-i', temp_mmd, '-o', str(output_path), '-s', str(self.scale)]
+            await self._init_browser()
+            
             print(f"Rendering mermaid block #{block_num} -> {output_path.name}")
-            print(f"Command: {' '.join(cmd)}")
             
-            # Windows下使用shell=True来确保能找到.cmd文件
-            use_shell = sys.platform == 'win32'
-            result = subprocess.run(cmd, capture_output=True, text=True, timeout=60, shell=use_shell)
+            # 创建新页面
+            page = await self.browser_context.new_page()
             
-            if result.returncode != 0:
-                print(f"✗ Mermaid rendering failed (exit code: {result.returncode})")
-                if result.stderr:
-                    print(f"  Error output: {result.stderr[:500]}")
-                if result.stdout:
-                    print(f"  Standard output: {result.stdout[:500]}")
-                return False
+            # HTML模板，包含Mermaid.js
+            html_content = f"""
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <script type="module">
+        import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+        mermaid.initialize({{ 
+            startOnLoad: true,
+            theme: 'default',
+            securityLevel: 'loose'
+        }});
+    </script>
+    <style>
+        body {{
+            margin: 0;
+            padding: 20px;
+            background: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }}
+        .mermaid {{
+            display: inline-block;
+        }}
+    </style>
+</head>
+<body>
+    <div class="mermaid">
+{diagram}
+    </div>
+</body>
+</html>
+"""
             
-            if output_path.exists():
+            # 加载HTML内容
+            await page.set_content(html_content)
+            
+            # 等待Mermaid渲染完成
+            await page.wait_for_selector('svg', timeout=30000)
+            
+            # 等待额外的时间确保渲染完成
+            await asyncio.sleep(0.5)
+            
+            # 获取SVG元素
+            svg_element = await page.query_selector('.mermaid svg')
+            
+            if svg_element:
+                # 截图
+                await svg_element.screenshot(path=str(output_path), type='png')
                 print(f"✓ Successfully rendered mermaid block #{block_num}")
+                await page.close()
                 return True
             else:
-                print(f"✗ Render command succeeded but output file not found: {output_path}")
+                print(f"✗ SVG element not found for block #{block_num}")
+                await page.close()
                 return False
-            
-        except subprocess.TimeoutExpired:
-            print(f"✗ Mermaid rendering timed out for block #{block_num}")
-            return False
+                
         except Exception as e:
-            print(f"✗ Error running mermaid: {type(e).__name__}: {e}")
+            print(f"✗ Error rendering mermaid block #{block_num}: {type(e).__name__}: {e}")
             import traceback
             traceback.print_exc()
             return False
-        finally:
-            # 清理临时文件
-            try:
-                os.unlink(temp_mmd)
-            except OSError:
-                pass
     
     def _download_and_convert_image(self, url: str, output_path: Path) -> bool:
         """下载网络图片并转换为PNG格式"""
@@ -208,7 +240,7 @@ class MermaidRenderer:
         # 默认返回.png
         return '.png'
     
-    def process_markdown_file(self, file_path: Path) -> None:
+    async def process_markdown_file(self, file_path: Path) -> None:
         """处理单个Markdown文件"""
         print(f"Processing: {file_path}")
         
@@ -223,7 +255,7 @@ class MermaidRenderer:
         original_content = content
         
         # 处理Mermaid代码块
-        content = self._process_mermaid_blocks(content, file_path)
+        content = await self._process_mermaid_blocks(content, file_path)
         
         # 处理网络图片
         content = self._process_network_images(content, file_path)
@@ -237,7 +269,7 @@ class MermaidRenderer:
             except Exception as e:
                 print(f"Error writing {file_path}: {e}")
     
-    def _process_mermaid_blocks(self, content: str, file_path: Path) -> str:
+    async def _process_mermaid_blocks(self, content: str, file_path: Path) -> str:
         """处理Mermaid代码块"""
         # 匹配Mermaid代码块的正则表达式
         pattern = r'```mermaid\s*(.*?)```'
@@ -264,7 +296,7 @@ class MermaidRenderer:
             png_path = self.img_dir / png_name
             
             # 渲染Mermaid图表
-            if self._render_mermaid_diagram(diagram, png_path, original_index):
+            if await self._render_mermaid_diagram(diagram, png_path, original_index):
                 # 计算相对路径
                 rel_path = self._get_relative_path(png_path, file_path.parent)
                 if not rel_path.startswith('./'):
@@ -335,11 +367,13 @@ class MermaidRenderer:
         
         return content
     
-    def process_all_markdown_files(self) -> None:
+    async def process_all_markdown_files(self) -> None:
         """处理所有Markdown文件"""
+        print(f"\n{'='*60}")
         print(f"Scanning directory: {self.root_dir}")
         print(f"Image directory: {self.img_dir}")
-        print(f"Mermaid scale: {self.scale}")
+        print(f"Render scale: {self.scale}x (Higher = Better Quality)")
+        print(f"{'='*60}\n")
         
         # 查找所有Markdown文件
         md_files = list(self.root_dir.rglob("*.md"))
@@ -350,17 +384,42 @@ class MermaidRenderer:
         
         print(f"Found {len(md_files)} Markdown files")
         
-        for md_file in md_files:
-            self.process_markdown_file(md_file)
+        try:
+            for md_file in md_files:
+                await self.process_markdown_file(md_file)
+        finally:
+            # 关闭浏览器
+            await self._close_browser()
         
         print("Processing complete.")
 
 
-def main():
-    parser = argparse.ArgumentParser(description="Render Mermaid diagrams and download network images in Markdown files")
-    parser.add_argument('--root-dir', default='.', help='Root directory to scan for Markdown files (default: current directory)')
-    parser.add_argument('--img-dir', default='./Builder/img', help='Directory to save images (default: ./Builder/img)')
-    parser.add_argument('--scale', type=float, default=2.0, help='Scale factor for Mermaid diagrams (default: 2.0)')
+async def async_main():
+    """异步主函数"""
+    parser = argparse.ArgumentParser(
+        description="Render Mermaid diagrams and download network images in Markdown files (Pure Python)",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog="""
+Examples:
+  # 使用默认2倍渲染倍率
+  python render-mermaid.py
+  
+  # 使用3倍渲染倍率获得更高质量
+  python render-mermaid.py --scale 3.0
+  
+  # 指定特定目录和自定义倍率
+  python render-mermaid.py --root-dir ./docs --img-dir ./docs/images --scale 2.5
+  
+  # 通过环境变量设置倍率
+  set MERMAID_PNG_SCALE=3.0 && python render-mermaid.py
+        """
+    )
+    parser.add_argument('--root-dir', default='.', 
+                        help='Root directory to scan for Markdown files (default: current directory)')
+    parser.add_argument('--img-dir', default='./Builder/img', 
+                        help='Directory to save images (default: ./Builder/img)')
+    parser.add_argument('--scale', type=float, default=4.0, 
+                        help='Scale factor for Mermaid diagrams (default: 4.0, recommended: 1.0-4.0). Higher values produce better quality but larger files.')
     
     args = parser.parse_args()
     
@@ -369,13 +428,20 @@ def main():
     
     try:
         renderer = MermaidRenderer(args.root_dir, args.img_dir, scale)
-        renderer.process_all_markdown_files()
+        await renderer.process_all_markdown_files()
     except KeyboardInterrupt:
         print("\nOperation cancelled by user.")
         sys.exit(1)
     except Exception as e:
         print(f"Error: {e}")
+        import traceback
+        traceback.print_exc()
         sys.exit(1)
+
+
+def main():
+    """主函数入口"""
+    asyncio.run(async_main())
 
 
 if __name__ == "__main__":

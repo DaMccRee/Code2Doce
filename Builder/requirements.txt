@@ -1,8 +1,12 @@
 # Python dependencies for Code2Doce Builder Scripts
 # Install with: python -m pip install -r requirements.txt
+# After installing, run: playwright install chromium
 
 # HTTP library for downloading network images
 requests>=2.25.0
 
 # Python Imaging Library for image processing and conversion
 Pillow>=8.0.0
+
+# Playwright for rendering Mermaid diagrams (replaces Node.js mermaid-cli)
+playwright>=1.40.0
