@@ -455,6 +455,9 @@ graph TD
     C --> E[结束]
     D --> B
 ```
+
+![mermaid-1](./img/mermaid-bfc2e02a05f339eb202fac089685f58d.png)
+
 ````
 
 运行渲染脚本后，将自动生成PNG并插入引用。
@@ -472,6 +475,9 @@ sequenceDiagram
     数据库-->>系统: 返回结果
     系统-->>用户: 显示结果
 ```
+
+![mermaid-2](./img/mermaid-bb6ccf94bd4f4f706bf2125b44507dbd.png)
+
 
 
 ### SCL代码示例

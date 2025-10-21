@@ -60,17 +60,23 @@ class MermaidRenderer:
                 print(f"Found mermaid wrapper at: {wrapper}")
                 return str(wrapper)
                 
-        # 尝试使用PATH中的mmdc
-        try:
-            result = subprocess.run(['mmdc', '--version'], 
-                                  capture_output=True, text=True, timeout=10)
-            if result.returncode == 0:
-                print("Using mmdc from PATH")
-                return 'mmdc'
-        except (subprocess.TimeoutExpired, FileNotFoundError):
-            pass
+        # 尝试使用PATH中的mmdc (Windows下需要加.cmd扩展名)
+        mmdc_commands = ['mmdc', 'mmdc.cmd'] if sys.platform == 'win32' else ['mmdc']
+        
+        for cmd in mmdc_commands:
+            try:
+                result = subprocess.run([cmd, '--version'], 
+                                      capture_output=True, text=True, timeout=10,
+                                      shell=True if sys.platform == 'win32' else False)
+                if result.returncode == 0:
+                    print(f"Using {cmd} from PATH (version: {result.stdout.strip()})")
+                    return cmd
+            except (subprocess.TimeoutExpired, FileNotFoundError) as e:
+                print(f"Debug: Failed to find {cmd}: {e}")
+                continue
             
         print("Warning: No mermaid renderer found. Mermaid blocks will be skipped.")
+        print("Please install mermaid-cli: npm install -g @mermaid-js/mermaid-cli")
         return None
     
     def _compute_hash(self, content: str, file_path: str) -> str:
@@ -82,6 +88,11 @@ class MermaidRenderer:
         """渲染Mermaid图表为PNG"""
         if not self.mermaid_bin:
             return False
+        
+        # 如果图片已存在，跳过渲染
+        if output_path.exists():
+            print(f"✓ Mermaid block #{block_num}: PNG already exists, skipping render")
+            return True
             
         # 创建临时mmd文件
         with tempfile.NamedTemporaryFile(mode='w', suffix='.mmd', delete=False, encoding='utf-8') as f:
@@ -91,23 +102,35 @@ class MermaidRenderer:
         try:
             # 调用mermaid-cli渲染
             cmd = [self.mermaid_bin, '-i', temp_mmd, '-o', str(output_path), '-s', str(self.scale)]
-            print(f"Rendering mermaid block #{block_num} -> {output_path}")
+            print(f"Rendering mermaid block #{block_num} -> {output_path.name}")
+            print(f"Command: {' '.join(cmd)}")
             
-            result = subprocess.run(cmd, capture_output=True, text=True, timeout=30)
+            # Windows下使用shell=True来确保能找到.cmd文件
+            use_shell = sys.platform == 'win32'
+            result = subprocess.run(cmd, capture_output=True, text=True, timeout=60, shell=use_shell)
             
             if result.returncode != 0:
-                print(f"Warning: Mermaid rendering failed (exit {result.returncode})")
+                print(f"✗ Mermaid rendering failed (exit code: {result.returncode})")
                 if result.stderr:
-                    print(f"Error: {result.stderr}")
+                    print(f"  Error output: {result.stderr[:500]}")
+                if result.stdout:
+                    print(f"  Standard output: {result.stdout[:500]}")
                 return False
-                
-            return output_path.exists()
+            
+            if output_path.exists():
+                print(f"✓ Successfully rendered mermaid block #{block_num}")
+                return True
+            else:
+                print(f"✗ Render command succeeded but output file not found: {output_path}")
+                return False
             
         except subprocess.TimeoutExpired:
-            print(f"Warning: Mermaid rendering timed out for block #{block_num}")
+            print(f"✗ Mermaid rendering timed out for block #{block_num}")
             return False
         except Exception as e:
-            print(f"Error running mermaid: {e}")
+            print(f"✗ Error running mermaid: {type(e).__name__}: {e}")
+            import traceback
+            traceback.print_exc()
             return False
         finally:
             # 清理临时文件
@@ -221,40 +244,48 @@ class MermaidRenderer:
         matches = list(re.finditer(pattern, content, re.DOTALL))
         
         if not matches:
+            print(f"No mermaid blocks found in {file_path.name}")
             return content
         
-        # 按索引逆序处理，避免修改内容导致后续索引错位
-        matches.reverse()
+        print(f"Found {len(matches)} mermaid block(s) in {file_path.name}")
         
-        for i, match in enumerate(matches, 1):
+        # 按索引逆序处理，避免修改内容导致后续索引错位
+        matches_reversed = list(enumerate(matches, 1))
+        matches_reversed.reverse()
+        
+        for original_index, match in matches_reversed:
             diagram = match.group(1).strip()
             
             # 计算哈希值
             hash_value = self._compute_hash(diagram, str(file_path))
             
             # 生成PNG文件名和路径
-            png_name = f"mermaid-{hash_value}-{i}.png"
+            png_name = f"mermaid-{hash_value}.png"
             png_path = self.img_dir / png_name
             
             # 渲染Mermaid图表
-            if self._render_mermaid_diagram(diagram, png_path, i):
+            if self._render_mermaid_diagram(diagram, png_path, original_index):
                 # 计算相对路径
                 rel_path = self._get_relative_path(png_path, file_path.parent)
                 if not rel_path.startswith('./'):
                     rel_path = './' + rel_path.lstrip('./')
                 
-                img_markdown = f"![mermaid]({rel_path})"
+                img_markdown = f"![mermaid-{original_index}]({rel_path})"
                 
                 # 检查是否已经添加了图片链接
                 insert_pos = match.end()
-                after_content = content[insert_pos:].lstrip('\r\n \t')
+                # 向前查看最多200个字符，看是否已经存在图片链接
+                lookahead_content = content[insert_pos:insert_pos+200]
                 
-                if not after_content.startswith(img_markdown):
+                if img_markdown not in lookahead_content and f"]({rel_path})" not in lookahead_content:
                     # 在代码块后添加图片链接
                     insertion = f"\n\n{img_markdown}\n"
                     content = content[:insert_pos] + insertion + content[insert_pos:]
+                    print(f"✓ Appended image reference for mermaid block #{original_index}")
                 else:
-                    print(f"Image already appended for mermaid block #{i}, skipping.")
+                    print(f"✓ Image already referenced for mermaid block #{original_index}, skipping.")
+            else:
+                print(f"✗ Failed to render mermaid block #{original_index}")
         
         return content
     
