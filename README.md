@@ -1,4 +1,4 @@
-# 🤖 Code2Doce
+﻿# 🤖 Code2Doce
 
 > 📚 A Documentation Generator for AI-Generated Programs
 
@@ -46,7 +46,7 @@ Code2Doce/
 
 ```json
 {
-  "pandoc.pdfOptString": "--from gfm --pdf-engine xelatex -V CJKmainfont=SimSun --lua-filter=.\\pandoc-wrap-tables.lua --include-in-header=.\\pandoc-header-includes.tex --verbose"
+  "pandoc.pdfOptString": "--from gfm --pdf-engine xelatex -V CJKmainfont=SimSun --lua-filter=.\\Builder\\pandoc-wrap-tables.lua --include-in-header=.\\Builder\\pandoc-header-includes.tex --verbose"
 }
 ```
 
@@ -85,10 +85,11 @@ npm install -g @mermaid-js/mermaid-cli
 
 ### 3. 图表渲染
 
-运行Mermaid渲染脚本：
+**重要**：在生成PDF之前，必须先运行Mermaid渲染脚本：
 
 ```powershell
-.\Bulider\render-mermaid.ps1 -RootDir "." -ImgDir ".\img" -Scale 2
+# 从项目根目录运行
+.\Builder\render-mermaid.ps1 -RootDir "." -ImgDir ".\Builder\img" -Scale 2
 ```
 
 ### 4. PDF生成
@@ -96,8 +97,19 @@ npm install -g @mermaid-js/mermaid-cli
 使用VSCode Pandoc插件或命令行生成PDF：
 
 ```powershell
-pandoc input.md -o output.pdf --from gfm --pdf-engine xelatex -V CJKmainfont=SimSun --lua-filter=.\pandoc-wrap-tables.lua --include-in-header=.\pandoc-header-includes.tex
+# 命令行方式（从项目根目录运行）
+pandoc README.md -o README.pdf --from gfm --pdf-engine xelatex -V CJKmainfont=SimSun --lua-filter=.\Builder\pandoc-wrap-tables.lua --include-in-header=.\Builder\pandoc-header-includes.tex
 ```
+
+### ⚠️ 故障排除
+
+如果遇到LaTeX图片错误（如 "Cannot determine size of graphic" 或 SVG/SVGZ 文件错误）：
+
+1. **确保先运行Mermaid渲染脚本**：这会将Mermaid代码块转换为PNG图片
+2. **检查工作目录**：确保从项目根目录运行所有命令  
+3. **验证图片路径**：生成的PNG文件应该在`Builder/img/`目录中
+4. **清理缓存**：删除临时文件并重新生成
+5. **检查VSCode配置**：确保`settings.json`中的路径指向正确的Builder目录
 
 ## 🎨 功能特色
 
@@ -135,6 +147,15 @@ graph TD
     D --> B
 ```
 
+![mermaid](./Builder/img/mermaid-6d0f6eed8ac229e324616507afc19eb0-1.png)
+
+
+![mermaid](./Builder/img/mermaid-18f039026d721dd7a9dca6d43289cdb4-1.png)
+
+
+![mermaid](.\img\mermaid-18f039026d721dd7a9dca6d43289cdb4-1.png)
+
+
 ### SCL代码示例
 
 ```scl
@@ -169,3 +190,21 @@ END_TYPE
 🔗 **项目链接**: [https://github.com/DaMccRee/Code2Doce](https://github.com/DaMccRee/Code2Doce)
 
 📧 **联系方式**: 如有问题或建议，请通过GitHub Issues联系我们。
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

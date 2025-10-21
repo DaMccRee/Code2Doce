@@ -12,11 +12,15 @@
 \usepackage{makecell}
 \usepackage{enumitem}
 \usepackage{seqsplit}
+% Setup image search paths for current directory and Builder/img directory  
+\graphicspath{{./}{./Builder/img/}{./img/}}
+% Support multiple image formats, prefer PNG
+\DeclareGraphicsExtensions{.png,.jpg,.jpeg,.pdf,.eps,.svg}
 % XeLaTeX CJK support: use xeCJK and set a system CJK font for proper Chinese rendering
 % You can change the font name to one installed on your system (e.g. SimSun, Microsoft YaHei)
 \usepackage{xeCJK}
-% 使用宋体（SimSun）作为中文主字体
-% 在 Windows 上，系统字体名称通常为 "SimSun"，如需使用其他字体可改为对应名称（例如 "Microsoft YaHei"、"Microsoft JhengHei" 等）
+% Use SimSun as the main CJK font
+% On Windows, system font names are typically "SimSun", change to other names if needed
 \setCJKmainfont{SimSun}
 % Smaller margins for denser layout (A4)
 % Custom margins: left 20mm, right 12mm; keep top/bottom 12mm for compact layout
