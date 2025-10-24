@@ -213,5 +213,15 @@ function Table(tbl)
 	return pandoc.RawBlock('latex', latex)
 end
 
+-- 全宽度水平线处理
+-- 将 Markdown 的 --- 转换为占满页面宽度的 LaTeX 水平线
+function HorizontalRule(elem)
+	if FORMAT:match 'latex' then
+		return pandoc.RawBlock('latex', 
+			'\\par\\vspace{0.5\\baselineskip}\\noindent\\rule{\\textwidth}{0.4pt}\\par\\vspace{0.5\\baselineskip}')
+	end
+	return elem
+end
+
 -- 结束
 

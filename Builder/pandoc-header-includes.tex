@@ -22,6 +22,9 @@
 % Use SimSun as the main CJK font
 % On Windows, system font names are typically "SimSun", change to other names if needed
 \setCJKmainfont{SimSun}
+
+% Suppress warnings for missing characters (e.g. emoji)
+\tracinglostchars=0
 % Smaller margins for denser layout (A4)
 % Custom margins: left 20mm, right 12mm; keep top/bottom 12mm for compact layout
 \geometry{a4paper, left=20mm, right=12mm, top=12mm, bottom=12mm}
@@ -36,3 +39,7 @@
 \renewcommand{\theadfont}{\bfseries}
 \renewcommand{\cellalign}{l}
 \renewcommand{\arraystretch}{1.05}
+
+% Note: Horizontal rules (---) are now handled by fullwidth-hr.lua Pandoc filter
+% Use: pandoc input.md -o output.pdf --lua-filter=fullwidth-hr.lua -H pandoc-header-includes.tex
+% This avoids LaTeX command redefinition conflicts
