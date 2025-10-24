@@ -1,0 +1,13 @@
+{
+	"folders": [
+		{
+			"path": ".."
+		},
+		{
+			"path": "D:/Project Files/工作文件/01 自动化煎药中心/YAM30A-GL小型化煎药中心/04 控制程序/SFC"
+		}
+	],
+	"settings": {
+		"powershell.cwd": "Code2Doce"
+	}
+}
