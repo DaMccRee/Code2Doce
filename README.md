@@ -16,6 +16,73 @@ Code2Doce 是一个功能强大的文档自动化生成工具，专为处理复�
 - 🔤 **中文优化**：专为中文技术文档设计的排版系统
 - ⚙️ **SCL代码支持**：完美支持西门子SCL/ST语言的代码高亮和排版
 - 📊 **表格智能处理**：复杂表格自动换行和列宽优化
+- 🤖 **MCP集成**：通过Model Context Protocol与AI助手无缝协作
+- 🔌 **VSCode扩展**：一键安装、可视化配置的扩展支持
+
+## 🆕 AI增强功能 (MCP + VSCode扩展)
+
+### 🤖 MCP Server 集成
+
+Code2Doce 提供完整的 Model Context Protocol (MCP) 服务器实现,让您可以通过 GitHub Copilot 等 AI 助手直接使用文档生成工具:
+
+**功能亮点**:
+- ✅ **5个专业工具**: 渲染图表、生成PDF、分析SCL代码、浏览库文件、创建文档
+- ✅ **零配置启动**: 自动检测项目环境和Python路径
+- ✅ **流式响应**: 实时反馈工具执行进度
+- ✅ **智能缓存**: 避免重复渲染提升性能
+
+**使用示例** (在 Copilot Chat 中):
+```
+@code2doce 用 2.0 倍缩放渲染 README.md 中的 Mermaid 图表
+@code2doce 分析 library/LAF/LAF_ControlSclSequence.scl 的结构
+@code2doce 为 library/LUC/LUC_InterfaceManager.scl 创建文档模板
+```
+
+👉 查看 [MCP_README.md](./MCP_README.md) 了解详细配置
+
+### 🔌 VSCode 扩展
+
+**一键安装,开箱即用!**
+
+扩展提供了类似 VSCode Marketplace 扩展的用户体验:
+
+#### 特性
+
+1. **📦 一键安装依赖**
+   - 命令面板 → `Code2Doce: Install MCP Dependencies`
+   - 自动安装 mcp, playwright, requests, Pillow
+   - 自动下载 Chromium 浏览器
+
+2. **⚙️ 可视化配置**
+   - 设置界面直接勾选启用/禁用
+   - 自定义 Python 路径
+   - 自动安装提示开关
+
+3. **📊 侧边栏视图**
+   - 实时查看 MCP Server 状态
+   - 依赖安装状态指示
+   - 可用工具列表展示
+
+#### 快速开始
+
+```powershell
+# 1. 构建并安装扩展
+cd vscode-extension
+.\build-and-install.ps1
+
+# 2. 重启 VSCode
+
+# 3. 打开命令面板 (Ctrl+Shift+P)
+Code2Doce: Install MCP Dependencies
+
+# 4. 启用 MCP 服务器
+Code2Doce: Enable MCP Server
+
+# 5. 在 Copilot Chat 中使用
+@code2doce 你有哪些工具?
+```
+
+👉 查看 [vscode-extension/QUICKSTART.md](./vscode-extension/QUICKSTART.md) 了解详细使用
 
 ## ✨ 核心功能
 

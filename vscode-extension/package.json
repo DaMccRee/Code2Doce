@@ -1,0 +1,116 @@
+{
+  "name": "code2doce-mcp",
+  "displayName": "Code2Doce MCP Server",
+  "description": "SCL code documentation and analysis tools via MCP",
+  "version": "1.0.0",
+  "publisher": "code2doce",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/DaMccRee/Code2Doce.git"
+  },
+  "engines": {
+    "vscode": "^1.95.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Other",
+    "Snippets"
+  ],
+  "keywords": [
+    "mcp",
+    "scl",
+    "siemens",
+    "documentation",
+    "ai"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "mcpServerDefinitionProviders": [
+      {
+        "id": "code2doce.mcp-server",
+        "label": "Code2Doce - SCL Documentation Tools"
+      }
+    ],
+    "commands": [
+      {
+        "command": "code2doce.installDependencies",
+        "title": "Code2Doce: Install MCP Dependencies",
+        "category": "Code2Doce"
+      },
+      {
+        "command": "code2doce.enableMcpServer",
+        "title": "Code2Doce: Enable MCP Server",
+        "category": "Code2Doce"
+      },
+      {
+        "command": "code2doce.disableMcpServer",
+        "title": "Code2Doce: Disable MCP Server",
+        "category": "Code2Doce"
+      },
+      {
+        "command": "code2doce.checkStatus",
+        "title": "Code2Doce: Check MCP Server Status",
+        "category": "Code2Doce"
+      }
+    ],
+    "configuration": {
+      "title": "Code2Doce MCP",
+      "properties": {
+        "code2doce.mcp.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable Code2Doce MCP server integration"
+        },
+        "code2doce.mcp.pythonPath": {
+          "type": "string",
+          "default": "",
+          "description": "Custom Python path for MCP server (leave empty for auto-detect)"
+        },
+        "code2doce.mcp.autoInstall": {
+          "type": "boolean",
+          "default": true,
+          "description": "Automatically install dependencies when missing"
+        }
+      }
+    },
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "code2doce-explorer",
+          "title": "Code2Doce",
+          "icon": "resources/icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "code2doce-explorer": [
+        {
+          "id": "code2doce.mcpServerView",
+          "name": "MCP Server"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "pretest": "npm run compile && npm run lint",
+    "lint": "eslint src --ext ts",
+    "test": "vscode-test"
+  },
+  "devDependencies": {
+    "@types/vscode": "^1.95.0",
+    "@types/node": "20.x",
+    "@typescript-eslint/eslint-plugin": "^7.14.1",
+    "@typescript-eslint/parser": "^7.11.0",
+    "eslint": "^8.57.0",
+    "typescript": "^5.4.5",
+    "@vscode/test-cli": "^0.0.9",
+    "@vscode/test-electron": "^2.4.0"
+  },
+  "dependencies": {}
+}
