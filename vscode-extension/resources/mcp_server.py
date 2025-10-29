@@ -213,6 +213,10 @@ class Code2DoceServer:
         # 获取输入文件的目录作为资源路径，这样可以正确解析相对路径的图片
         input_path = Path(input_file)
         resource_path = input_path.parent if input_path.parent else Path(".")
+        
+        # 构建多个资源路径以支持不同位置的图片
+        # 包括：当前目录、Builder目录、Builder/img目录
+        resource_paths = f"{resource_path}:{resource_path}/Builder:{resource_path}/Builder/img"
 
         cmd = [
             "pandoc",
@@ -225,7 +229,7 @@ class Code2DoceServer:
             "-V", "papersize=a4",
             "--lua-filter", str(lua_filter),
             "--include-in-header", str(header_includes),
-            "--resource-path", str(resource_path),  # 添加资源路径以正确解析图片
+            "--resource-path", resource_paths,  # 使用多个资源路径
             "--standalone",  # 生成完整的文档
             "--verbose",
         ]

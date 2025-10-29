@@ -2,7 +2,7 @@
   "name": "code2doce-mcp",
   "displayName": "Code2Doce MCP Server",
   "description": "SCL code documentation and analysis tools via MCP for Siemens EPLAN",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "publisher": "liangxuewen",
   "icon": "resources/icon.png",
   "repository": {

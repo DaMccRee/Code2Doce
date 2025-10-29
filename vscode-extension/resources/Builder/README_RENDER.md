@@ -80,6 +80,9 @@ python .\Builder\render-mermaid.py `
 1. **扫描 Markdown 文件**: 递归搜索指定目录下的所有 `.md` 文件
 2. **提取 Mermaid 代码块**: 使用正则表达式提取 ` ```mermaid ... ```
 
+![mermaid-1](./C:/Users/liangxuewen/Documents/githubRes/Code2Doce/Builder/img/mermaid-ffd14a76cb81bf3ddbfbf8884fabf746.png)
+
+
 ![mermaid-1](./img/mermaid-a65e7005fcdad5e3608ea0d5ea4cd6ea.png)
  ` 代码块
 3. **渲染为 PNG**: 使用 Playwright 在无头浏览器中加载 Mermaid.js 并渲染图表
@@ -101,6 +104,9 @@ graph LR
     A[开始] --> B[处理]
     B --> C[结束]
 \```
+
+![mermaid-2](./C:/Users/liangxuewen/Documents/githubRes/Code2Doce/Builder/img/mermaid-d20d4c16fa579c88b7912bee8378a7dc.png)
+
 ```
 
 ### 渲染后的效果
@@ -115,6 +121,9 @@ graph LR
     A[开始] --> B[处理]
     B --> C[结束]
 \```
+
+![mermaid-3](./C:/Users/liangxuewen/Documents/githubRes/Code2Doce/Builder/img/mermaid-d20d4c16fa579c88b7912bee8378a7dc.png)
+
 
 ![mermaid-3](./img/mermaid-06bdf2fde9b06e58b539e9fb59428365.png)
 
