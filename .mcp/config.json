@@ -3,12 +3,11 @@
     "code2doce": {
       "command": "python",
       "args": [
-        "-m",
-        "mcp_server"
+        "C:\\Users\\DHY\\Documents\\Code2Doce\\mcp_server.py"
       ],
-      "cwd": "${workspaceFolder}",
+      "cwd": "C:\\Users\\DHY\\Documents\\Code2Doce",
       "env": {
-        "PYTHONPATH": "${workspaceFolder}"
+        "PYTHONPATH": "C:\\Users\\DHY\\Documents\\Code2Doce"
       }
     }
   }
