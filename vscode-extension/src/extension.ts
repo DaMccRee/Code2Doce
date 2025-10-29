@@ -2,6 +2,7 @@ import * as vscode from 'vscode';
 import * as path from 'path';
 import * as cp from 'child_process';
 import { promisify } from 'util';
+import * as fs from 'fs';
 
 const execAsync = promisify(cp.exec);
 
@@ -48,6 +49,18 @@ export function activate(context: vscode.ExtensionContext) {
         })
     );
 
+    context.subscriptions.push(
+        vscode.commands.registerCommand('code2doce.setupServer', async () => {
+            await setupServer(context);
+        })
+    );
+
+    context.subscriptions.push(
+        vscode.commands.registerCommand('code2doce.configureServerPath', async () => {
+            await configureServerPath(context);
+        })
+    );
+
     // 创建树视图提供者
     const treeDataProvider = new McpServerTreeProvider(context);
     context.subscriptions.push(
@@ -78,28 +91,7 @@ class Code2DoceMcpProvider implements vscode.McpServerDefinitionProvider<McpServ
             return [];
         }
 
-        // 查找 Code2Doce 项目路径
-        const workspaceFolders = vscode.workspace.workspaceFolders;
-        let code2docePath: string | undefined;
-
-        if (workspaceFolders) {
-            for (const folder of workspaceFolders) {
-                const mcpServerPath = path.join(folder.uri.fsPath, 'mcp_server.py');
-                if (await fileExists(mcpServerPath)) {
-                    code2docePath = folder.uri.fsPath;
-                    break;
-                }
-            }
-        }
-
-        // 如果当前工作区没有,尝试从扩展存储路径查找
-        if (!code2docePath) {
-            const storedPath = this.context.globalState.get<string>('code2docePath');
-            if (storedPath && await fileExists(path.join(storedPath, 'mcp_server.py'))) {
-                code2docePath = storedPath;
-            }
-        }
-
+        const code2docePath = await getCode2DocePath(this.context);
         if (!code2docePath) {
             return [];
         }
@@ -123,7 +115,6 @@ class Code2DoceMcpProvider implements vscode.McpServerDefinitionProvider<McpServ
         server: McpServerDefinition,
         token: vscode.CancellationToken
     ): Promise<McpServerDefinition> {
-        // 在这里可以做额外的身份验证或配置
         return server;
     }
 }
@@ -206,16 +197,94 @@ class TreeItem extends vscode.TreeItem {
     }
 }
 
+async function getCode2DocePath(context: vscode.ExtensionContext): Promise<string | undefined> {
+    const config = vscode.workspace.getConfiguration('code2doce.mcp');
+    const installLocation = config.get<string>('installLocation', 'extension');
+    const customPath = config.get<string>('serverPath', '');
+
+    // 1. 如果用户指定了自定义路径，使用它
+    if (customPath && await fileExists(path.join(customPath, 'mcp_server.py'))) {
+        return customPath;
+    }
+
+    // 2. 检查当前工作区
+    const workspaceFolders = vscode.workspace.workspaceFolders;
+    if (workspaceFolders) {
+        for (const folder of workspaceFolders) {
+            const mcpServerPath = path.join(folder.uri.fsPath, 'mcp_server.py');
+            if (await fileExists(mcpServerPath)) {
+                return folder.uri.fsPath;
+            }
+        }
+    }
+
+    // 3. 使用扩展内嵌的服务器
+    if (installLocation === 'extension') {
+        const extensionDataPath = context.globalStorageUri.fsPath;
+        const embeddedServerPath = path.join(extensionDataPath, 'code2doce-server');
+        
+        // 检查是否已经设置了内嵌服务器
+        const mcpServerPath = path.join(embeddedServerPath, 'mcp_server.py');
+        if (await fileExists(mcpServerPath)) {
+            return embeddedServerPath;
+        }
+
+        // 如果不存在，从扩展资源复制
+        await setupEmbeddedServer(context, embeddedServerPath);
+        return embeddedServerPath;
+    }
+
+    // 4. 检查全局位置 (用户主目录)
+    if (installLocation === 'global') {
+        const os = require('os');
+        const globalPath = path.join(os.homedir(), '.code2doce');
+        if (await fileExists(path.join(globalPath, 'mcp_server.py'))) {
+            return globalPath;
+        }
+    }
+
+    return undefined;
+}
+
+async function setupEmbeddedServer(context: vscode.ExtensionContext, targetPath: string): Promise<void> {
+    const resourcesPath = path.join(context.extensionPath, 'resources');
+    
+    // 创建目标目录
+    await vscode.workspace.fs.createDirectory(vscode.Uri.file(targetPath));
+    
+    // 复制文件
+    const filesToCopy = ['mcp_server.py', 'requirements-mcp.txt'];
+    for (const file of filesToCopy) {
+        const sourcePath = path.join(resourcesPath, file);
+        const targetFilePath = path.join(targetPath, file);
+        if (await fileExists(sourcePath)) {
+            await vscode.workspace.fs.copy(
+                vscode.Uri.file(sourcePath),
+                vscode.Uri.file(targetFilePath),
+                { overwrite: true }
+            );
+        }
+    }
+    
+    // 复制目录
+    const dirsToCopy = ['Builder', 'library'];
+    for (const dir of dirsToCopy) {
+        const sourcePath = path.join(resourcesPath, dir);
+        const targetDirPath = path.join(targetPath, dir);
+        if (await fileExists(sourcePath)) {
+            await vscode.workspace.fs.copy(
+                vscode.Uri.file(sourcePath),
+                vscode.Uri.file(targetDirPath),
+                { overwrite: true }
+            );
+        }
+    }
+}
+
 async function getPythonPath(config: vscode.WorkspaceConfiguration, projectPath: string): Promise<string> {
     const customPath = config.get<string>('pythonPath');
     if (customPath) {
         return customPath;
-    }
-
-    // 优先检查 EDataPortal 虚拟环境 (Code2Doce 使用的环境)
-    const edataPortalVenv = 'C:/Users/DHY/Documents/EDataPortal/.venv/Scripts/python.exe';
-    if (await fileExists(edataPortalVenv)) {
-        return edataPortalVenv;
     }
 
     // 尝试使用 Python 扩展
@@ -246,14 +315,13 @@ async function fileExists(filePath: string): Promise<boolean> {
 
 async function checkDependencies(context: vscode.ExtensionContext): Promise<boolean> {
     try {
-        const workspaceFolders = vscode.workspace.workspaceFolders;
-        if (!workspaceFolders) {
+        const code2docePath = await getCode2DocePath(context);
+        if (!code2docePath) {
             return false;
         }
 
-        const projectPath = workspaceFolders[0].uri.fsPath;
         const config = vscode.workspace.getConfiguration('code2doce.mcp');
-        const pythonPath = await getPythonPath(config, projectPath);
+        const pythonPath = await getPythonPath(config, code2docePath);
 
         // 检查 mcp, playwright 等依赖
         const { stdout } = await execAsync(`"${pythonPath}" -c "import mcp, playwright, requests, PIL; print('OK')"`);
@@ -264,22 +332,20 @@ async function checkDependencies(context: vscode.ExtensionContext): Promise<bool
 }
 
 async function installDependencies(context: vscode.ExtensionContext): Promise<void> {
-    const workspaceFolders = vscode.workspace.workspaceFolders;
-    if (!workspaceFolders) {
-        vscode.window.showErrorMessage('Please open Code2Doce workspace first');
+    const code2docePath = await getCode2DocePath(context);
+    if (!code2docePath) {
+        vscode.window.showErrorMessage('Code2Doce server path not configured. Please run "Setup Server" first.');
         return;
     }
 
-    const projectPath = workspaceFolders[0].uri.fsPath;
-    const requirementsPath = path.join(projectPath, 'requirements-mcp.txt');
-
+    const requirementsPath = path.join(code2docePath, 'requirements-mcp.txt');
     if (!await fileExists(requirementsPath)) {
-        vscode.window.showErrorMessage('requirements-mcp.txt not found in workspace');
+        vscode.window.showErrorMessage('requirements-mcp.txt not found');
         return;
     }
 
     const config = vscode.workspace.getConfiguration('code2doce.mcp');
-    const pythonPath = await getPythonPath(config, projectPath);
+    const pythonPath = await getPythonPath(config, code2docePath);
 
     await vscode.window.withProgress({
         location: vscode.ProgressLocation.Notification,
@@ -289,12 +355,12 @@ async function installDependencies(context: vscode.ExtensionContext): Promise<vo
         try {
             progress.report({ message: "Installing Python packages..." });
             await execAsync(`"${pythonPath}" -m pip install -r "${requirementsPath}"`, {
-                cwd: projectPath
+                cwd: code2docePath
             });
 
             progress.report({ message: "Installing Playwright browsers..." });
             await execAsync(`"${pythonPath}" -m playwright install chromium`, {
-                cwd: projectPath
+                cwd: code2docePath
             });
 
             vscode.window.showInformationMessage('✅ Code2Doce MCP dependencies installed successfully!');
@@ -321,11 +387,111 @@ ${!depsInstalled ? '💡 Run "Code2Doce: Install MCP Dependencies" to install mi
     vscode.window.showInformationMessage(status, { modal: true });
 }
 
+async function setupServer(context: vscode.ExtensionContext): Promise<void> {
+    const config = vscode.workspace.getConfiguration('code2doce.mcp');
+    const currentLocation = config.get<string>('installLocation', 'extension');
+    
+    const choice = await vscode.window.showQuickPick([
+        {
+            label: '📦 Extension Directory',
+            description: 'Install server files in extension data directory (recommended)',
+            value: 'extension'
+        },
+        {
+            label: '🌐 Global Directory',
+            description: 'Install in user home directory (~/.code2doce)',
+            value: 'global'
+        },
+        {
+            label: '📁 Custom Directory',
+            description: 'Choose a custom location',
+            value: 'custom'
+        }
+    ], {
+        placeHolder: 'Choose where to setup Code2Doce MCP server',
+        ignoreFocusOut: true
+    });
+
+    if (!choice) {
+        return;
+    }
+
+    await config.update('installLocation', choice.value, vscode.ConfigurationTarget.Global);
+
+    if (choice.value === 'custom') {
+        await configureServerPath(context);
+    } else {
+        // 清除自定义路径
+        await config.update('serverPath', '', vscode.ConfigurationTarget.Global);
+        
+        // 设置服务器
+        const serverPath = await getCode2DocePath(context);
+        if (serverPath) {
+            vscode.window.showInformationMessage(`✅ Code2Doce server setup at: ${serverPath}`);
+        }
+    }
+}
+
+async function configureServerPath(context: vscode.ExtensionContext): Promise<void> {
+    const options: vscode.OpenDialogOptions = {
+        canSelectMany: false,
+        canSelectFolders: true,
+        canSelectFiles: false,
+        openLabel: 'Select Code2Doce Directory'
+    };
+
+    const folderUri = await vscode.window.showOpenDialog(options);
+    if (!folderUri || folderUri.length === 0) {
+        return;
+    }
+
+    const selectedPath = folderUri[0].fsPath;
+    const config = vscode.workspace.getConfiguration('code2doce.mcp');
+    
+    // 检查选择的目录是否包含 mcp_server.py
+    const mcpServerPath = path.join(selectedPath, 'mcp_server.py');
+    if (await fileExists(mcpServerPath)) {
+        await config.update('serverPath', selectedPath, vscode.ConfigurationTarget.Global);
+        await config.update('installLocation', 'custom', vscode.ConfigurationTarget.Global);
+        vscode.window.showInformationMessage(`✅ Code2Doce server path configured: ${selectedPath}`);
+    } else {
+        // 询问是否要复制服务器文件到选择的目录
+        const choice = await vscode.window.showWarningMessage(
+            `The selected directory doesn't contain mcp_server.py. Would you like to copy Code2Doce server files there?`,
+            'Yes', 'No'
+        );
+        
+        if (choice === 'Yes') {
+            await setupEmbeddedServer(context, selectedPath);
+            await config.update('serverPath', selectedPath, vscode.ConfigurationTarget.Global);
+            await config.update('installLocation', 'custom', vscode.ConfigurationTarget.Global);
+            vscode.window.showInformationMessage(`✅ Code2Doce server files copied to: ${selectedPath}`);
+        }
+    }
+}
+
 async function checkAndPromptInstall(context: vscode.ExtensionContext): Promise<void> {
     const config = vscode.workspace.getConfiguration('code2doce.mcp');
     const autoInstall = config.get<boolean>('autoInstall', true);
     
     if (!autoInstall) {
+        return;
+    }
+
+    const serverPath = await getCode2DocePath(context);
+    if (!serverPath) {
+        const choice = await vscode.window.showInformationMessage(
+            'Code2Doce MCP server is not configured. Would you like to set it up now?',
+            'Setup Server',
+            'Not Now',
+            "Don't Ask Again"
+        );
+
+        if (choice === 'Setup Server') {
+            await setupServer(context);
+        } else if (choice === "Don't Ask Again") {
+            await config.update('autoInstall', false, vscode.ConfigurationTarget.Global);
+        }
         return;
     }
 

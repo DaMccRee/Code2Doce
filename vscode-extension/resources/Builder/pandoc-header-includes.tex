@@ -1,0 +1,45 @@
+% Header includes for pandoc PDF via xelatex
+\usepackage[a4paper]{geometry}
+\usepackage{fontspec}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{adjustbox}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{caption}
+\usepackage{tabularx}
+\usepackage{makecell}
+\usepackage{enumitem}
+\usepackage{seqsplit}
+% Setup image search paths for current directory and Builder/img directory  
+\graphicspath{{./}{./Builder/img/}{./img/}}
+% Support multiple image formats, prefer PNG
+\DeclareGraphicsExtensions{.png,.jpg,.jpeg,.pdf,.eps,.svg}
+% XeLaTeX CJK support: use xeCJK and set a system CJK font for proper Chinese rendering
+% You can change the font name to one installed on your system (e.g. SimSun, Microsoft YaHei)
+\usepackage{xeCJK}
+% Use SimSun as the main CJK font
+% On Windows, system font names are typically "SimSun", change to other names if needed
+\setCJKmainfont{SimSun}
+
+% Suppress warnings for missing characters (e.g. emoji)
+\tracinglostchars=0
+% Smaller margins for denser layout (A4)
+% Custom margins: left 20mm, right 12mm; keep top/bottom 12mm for compact layout
+\geometry{a4paper, left=20mm, right=12mm, top=12mm, bottom=12mm}
+% Ensure graphics default to page width if needed
+\setkeys{Gin}{width=\linewidth,keepaspectratio}
+% Help LaTeX break long words and give some slack for line breaking
+\emergencystretch=3em
+\sloppy
+% Make tables wrap and allow linebreak in cells; define X column type
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\renewcommand{\tabularxcolumn}[1]{m{#1}}
+\renewcommand{\theadfont}{\bfseries}
+\renewcommand{\cellalign}{l}
+\renewcommand{\arraystretch}{1.05}
+
+% Note: Horizontal rules (---) are now handled by fullwidth-hr.lua Pandoc filter
+% Use: pandoc input.md -o output.pdf --lua-filter=fullwidth-hr.lua -H pandoc-header-includes.tex
+% This avoids LaTeX command redefinition conflicts

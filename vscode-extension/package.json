@@ -2,7 +2,7 @@
   "name": "code2doce-mcp",
   "displayName": "Code2Doce MCP Server",
   "description": "SCL code documentation and analysis tools via MCP for Siemens EPLAN",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "publisher": "liangxuewen",
   "icon": "resources/icon.png",
   "repository": {
@@ -63,6 +63,16 @@
         "command": "code2doce.checkStatus",
         "title": "Code2Doce: Check MCP Server Status",
         "category": "Code2Doce"
+      },
+      {
+        "command": "code2doce.setupServer",
+        "title": "Code2Doce: Setup MCP Server",
+        "category": "Code2Doce"
+      },
+      {
+        "command": "code2doce.configureServerPath",
+        "title": "Code2Doce: Configure Server Path",
+        "category": "Code2Doce"
       }
     ],
     "configuration": {
@@ -78,10 +88,26 @@
           "default": "",
           "description": "Custom Python path for MCP server (leave empty for auto-detect)"
         },
+        "code2doce.mcp.serverPath": {
+          "type": "string",
+          "default": "",
+          "description": "Custom path to Code2Doce project directory (leave empty to use embedded server)"
+        },
         "code2doce.mcp.autoInstall": {
           "type": "boolean",
           "default": true,
           "description": "Automatically install dependencies when missing"
+        },
+        "code2doce.mcp.installLocation": {
+          "type": "string",
+          "enum": ["extension", "global", "custom"],
+          "enumDescriptions": [
+            "Install dependencies in extension's data directory",
+            "Install dependencies globally", 
+            "Install dependencies in custom location specified by serverPath"
+          ],
+          "default": "extension",
+          "description": "Where to install Code2Doce MCP server and dependencies"
         }
       }
     },
