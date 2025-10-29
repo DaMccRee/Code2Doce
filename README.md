@@ -217,6 +217,21 @@ playwright install chromium
 
 **⚠️ 重要**：在生成PDF之前，必须先运行此脚本！
 
+**🖼️ 关于图片路径的重要说明**：
+
+Code2Doce 已优化图片路径处理，支持多级目录的图片引用：
+
+- ✅ **当前目录图片**：`![img](./image.png)` 
+- ✅ **Builder目录图片**：`![img](./Builder/diagram.png)`
+- ✅ **Builder/img目录图片**：`![img](./Builder/img/mermaid-xxx.png)` ← **Mermaid渲染的图片默认保存位置**
+
+PDF生成时会自动在以下路径查找图片：
+1. 当前工作目录 (`.`)
+2. Builder目录 (`./Builder`)
+3. Builder/img目录 (`./Builder/img`)
+
+> 💡 **最佳实践**：Mermaid图表渲染后会自动保存到 `Builder/img/` 目录，并在Markdown中插入正确的引用路径。您无需手动调整路径，生成PDF时会自动包含所有图片。
+
 ```powershell
 # 使用Python运行渲染脚本
 python .\Builder\render-mermaid.py --root-dir "." --img-dir ".\Builder\img" --scale 2
@@ -286,7 +301,47 @@ start README.pdf
 
 ## ⚠️ 常见问题与解决方案
 
-### 问题1：LaTeX图片错误
+### 问题1：PDF中图片未显示或显示为占位符
+
+**症状**：
+- PDF生成成功，但图片位置显示为空白或"Image not found"
+- LaTeX警告：`File './Builder/img/xxx.png' not found`
+
+**原因分析**：
+
+1. **最常见**：未运行Mermaid渲染脚本，图片文件不存在
+2. 图片路径不在Pandoc的资源查找路径中
+3. 图片文件损坏或格式不支持
+
+**解决方案**：
+
+```powershell
+# 步骤1：确认运行了渲染脚本
+python .\Builder\render-mermaid.py
+
+# 步骤2：检查图片是否已生成
+dir .\Builder\img\*.png
+
+# 步骤3：验证Markdown中的图片引用
+# 正确格式示例：
+# ![图表](./Builder/img/mermaid-xxx.png)
+
+# 步骤4：如果使用MCP或VSCode扩展，确保使用v1.1.2+版本
+# 早期版本可能不支持Builder/img路径
+```
+
+**支持的图片路径格式**（v1.1.2+）：
+- ✅ `![img](./image.png)` - 当前目录
+- ✅ `![img](./Builder/diagram.png)` - Builder目录
+- ✅ `![img](./Builder/img/mermaid-xxx.png)` - Builder/img目录（Mermaid默认位置）
+- ✅ `![img](../path/to/image.png)` - 相对路径
+- ❌ `![img](C:/absolute/path/image.png)` - 不推荐使用绝对路径
+
+> 💡 **提示**：Code2Doce v1.1.2+ 已自动配置多个资源路径（`.`、`./Builder`、`./Builder/img`），您无需手动调整Markdown中的图片引用路径。
+
+---
+
+### 问题2：LaTeX图片错误（旧版问题，v1.1.2+已修复）
 
 **错误信息**：
 ```
