@@ -210,6 +210,10 @@ class Code2DoceServer:
         lua_filter = PROJECT_ROOT / "Builder" / "pandoc-wrap-tables.lua"
         header_includes = PROJECT_ROOT / "Builder" / "pandoc-header-includes.tex"
 
+        # 获取输入文件的目录作为资源路径，这样可以正确解析相对路径的图片
+        input_path = Path(input_file)
+        resource_path = input_path.parent if input_path.parent else Path(".")
+
         cmd = [
             "pandoc",
             input_file,
@@ -217,8 +221,12 @@ class Code2DoceServer:
             "--from", "gfm",
             "--pdf-engine", "xelatex",
             "-V", f"CJKmainfont={font}",
+            "-V", "documentclass=article",
+            "-V", "papersize=a4",
             "--lua-filter", str(lua_filter),
             "--include-in-header", str(header_includes),
+            "--resource-path", str(resource_path),  # 添加资源路径以正确解析图片
+            "--standalone",  # 生成完整的文档
             "--verbose",
         ]
 
@@ -227,7 +235,7 @@ class Code2DoceServer:
                 cmd,
                 capture_output=True,
                 text=True,
-                cwd=PROJECT_ROOT,
+                cwd=str(resource_path),  # 在输入文件所在目录执行，确保相对路径正确
             )
 
             if result.returncode == 0:
