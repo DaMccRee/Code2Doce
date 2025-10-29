@@ -8,3 +8,26 @@ vsc-extension-quickstart.md
 **/.eslintrc.json
 **/*.map
 **/*.ts
+!out/**/*.js
+node_modules/**
+*.vsix
+
+# 排除发布相关文件
+PUBLISHING.md
+PUBLISHING_QUICKSTART.md
+PUBLISHING_SUMMARY.md
+CREATE_PUBLISHER.md
+FIX_MCP_ERROR.md
+IMPLEMENTATION.md
+BUILD_SUCCESS.md
+QUICKSTART.md
+publish.ps1
+build-and-install.ps1
+configure_publisher.ps1
+generate_icon.html
+convert_icon.py
+.login.ps1
+*.backup
+
+# 排除资源说明文件
+resources/README.md

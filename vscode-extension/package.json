@@ -1,21 +1,30 @@
 {
   "name": "code2doce-mcp",
   "displayName": "Code2Doce MCP Server",
-  "description": "SCL code documentation and analysis tools via MCP",
+  "description": "SCL code documentation and analysis tools via MCP for Siemens EPLAN",
   "version": "1.0.0",
-  "publisher": "code2doce",
+  "publisher": "liangxuewen",
+  "icon": "resources/icon.png",
   "repository": {
     "type": "git",
-    "url": "https://github.com/DaMccRee/Code2Doce.git"
+    "url": "http://www.type-typical.com:3000/liangxuewen/Code2Doce.git"
   },
+  "bugs": {
+    "url": "http://www.type-typical.com:3000/liangxuewen/Code2Doce/issues"
+  },
+  "homepage": "http://www.type-typical.com:3000/liangxuewen/Code2Doce#readme",
+  "license": "MIT",
   "engines": {
     "vscode": "^1.95.0"
   },
   "categories": [
     "Programming Languages",
-    "Other",
-    "Snippets"
+    "Other"
   ],
+  "galleryBanner": {
+    "color": "#1E90FF",
+    "theme": "dark"
+  },
   "keywords": [
     "mcp",
     "scl",
