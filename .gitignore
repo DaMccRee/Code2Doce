@@ -12,6 +12,8 @@ vscode-extension/.credentials
 *.token
 *.secret
 .mcp/
+*.mcp
+
 
 # Python
 __pycache__/
