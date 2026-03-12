@@ -86,8 +86,8 @@ class Code2DoceServer:
                             },
                             "font": {
                                 "type": "string",
-                                "description": "中文字体名称（默认 SimSun）",
-                                "default": "SimSun",
+                                "description": "中文字体名称（默认 Noto Serif CJK SC）",
+                                "default": "Noto Serif CJK SC",
                             },
                         },
                         "required": ["input_file"],
@@ -205,7 +205,7 @@ class Code2DoceServer:
         """生成 PDF 文档"""
         input_file = args["input_file"]
         output_file = args.get("output_file", input_file.replace(".md", ".pdf"))
-        font = args.get("font", "SimSun")
+        font = args.get("font", "Noto Serif CJK SC")
 
         lua_filter = PROJECT_ROOT / "Builder" / "pandoc-wrap-tables.lua"
         header_includes = PROJECT_ROOT / "Builder" / "pandoc-header-includes.tex"
@@ -224,7 +224,7 @@ class Code2DoceServer:
             "-o", output_file,
             "--from", "gfm",
             "--pdf-engine", "xelatex",
-            "-V", f"CJKmainfont={font}",
+            # CJK font is handled in pandoc-header-includes.tex or passed explicitly via args
             "-V", "documentclass=article",
             "-V", "papersize=a4",
             "--lua-filter", str(lua_filter),
@@ -498,13 +498,3 @@ graph TD
                 write_stream,
                 self.server.create_initialization_options(),
             )
-
-
-async def main():
-    """主函数"""
-    server = Code2DoceServer()
-    await server.run()
-
-
-if __name__ == "__main__":
-    asyncio.run(main())
